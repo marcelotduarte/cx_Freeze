@@ -192,6 +192,7 @@ elif [ "$IS_MINGW" == "1" ]; then
     echo "Install packages"
     pacman -S --needed --noconfirm --quiet "${pkgs[@]}"
 else
+    export UV_NO_SYNC="1"
     if [ "$CI" == "true" ]; then
         if [ "$IS_WINDOWS" == "1" ]; then
             export UV_LINK_MODE=copy
@@ -221,7 +222,7 @@ else
             if [ "$name" == "cibuildwheel" ] && [ "$IS_UV" == "1" ]; then
                 uv tool install -p "$PY_VER_FOR_TOOLS" "$line"
             else
-                uv pip install "$name"
+                uv pip install --upgrade "$name"
             fi
         done < requirements-dev.txt
     fi

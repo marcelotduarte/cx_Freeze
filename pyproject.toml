@@ -107,9 +107,11 @@ doc = {requires-python = ">3.12"}
 include-package-data = true
 zip-safe = true
 
+[tool.setuptools.exclude-package-data]
+"*" = ["*.pyc", "*.pyo"]
+
 [tool.setuptools.packages.find]
 exclude = ["samples", "tests*"]
-namespaces = false
 
 [tool.black]
 line-length = 79

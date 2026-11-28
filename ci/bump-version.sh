@@ -26,12 +26,13 @@ if [ -z "$1" ] || [ "$1" == "--help" ]; then
 fi
 
 echo "::group::Bump new version"
+export UV_NO_SYNC="1"
 VERSION=$(uv version --short)
 if [ "$1" == "major" ] || [ "$1" == "minor" ] || [ "$1" == "patch" ] || [ "$1" == "post" ]; then
-    uv version --no-sync --bump "$1"
+    uv version --bump "$1"
     exit_value=$?
 elif [ "$1" == "stable" ]; then
-    uv version --no-sync --bump stable
+    uv version --bump stable
     exit_value=$?
     if [ $exit_value != 0 ]; then
         echo "You must create a <dev> release first."
@@ -39,17 +40,17 @@ elif [ "$1" == "stable" ]; then
     fi
 elif [ "$1" == "dev" ]; then
     if (echo "$VERSION" | grep -q "\.dev"); then
-        uv version --no-sync --bump dev
+        uv version --bump dev
     else
-        uv version --no-sync --bump patch --bump dev=0
+        uv version --bump patch --bump dev=0
     fi
     exit_value=$?
 elif [ "$1" == "build-dev" ]; then
     SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
     if (echo "$VERSION" | grep -q "\.dev"); then
-        uv version --no-sync --bump dev="$SOURCE_DATE_EPOCH"
+        uv version --bump dev="$SOURCE_DATE_EPOCH"
     else
-        uv version --no-sync --bump patch --bump dev="$SOURCE_DATE_EPOCH"
+        uv version --bump patch --bump dev="$SOURCE_DATE_EPOCH"
     fi
     exit_value=$?
 elif [ "$1" == "major-dev" ] || [ "$1" == "minor-dev" ] || [ "$1" == "patch-dev" ]; then
@@ -58,11 +59,11 @@ elif [ "$1" == "major-dev" ] || [ "$1" == "minor-dev" ] || [ "$1" == "patch-dev"
         exit 1
     fi
     if [ "$1" == "major-dev" ]; then
-        uv version --no-sync --bump major --bump dev=0
+        uv version --bump major --bump dev=0
     elif [ "$1" == "minor-dev" ]; then
-        uv version --no-sync --bump minor --bump dev=0
+        uv version --bump minor --bump dev=0
     elif [ "$1" == "patch-dev" ]; then
-        uv version --no-sync --bump patch --bump dev=0
+        uv version --bump patch --bump dev=0
     fi
     exit_value=$?
 else
