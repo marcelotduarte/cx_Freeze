@@ -22,8 +22,10 @@ pylint:
 .PHONY: clean
 clean: uninstall
 	@$(MAKE) -C doc clean
-	@rm -f .coverage* || true
-	@rm -rf build dist wheelhouse
+	@rm -rf build dist wheelhouse .coverage*
+	@rm -f src/*/bases/*-cpython-3* src/*/legacy/*-cpython-3*
+	@find . -type d -name "__pycache__" -exec rm -rf {} +
+	@find . -type f -name "*.py[co]" -delete
 	@prek cache clean -q
 
 .PHONY: install

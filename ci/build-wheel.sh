@@ -98,6 +98,7 @@ while [ -n "$1" ]; do
 done
 
 # Install/update uv and dev tools
+export UV_NO_SYNC="1"
 if [ "$INSTALL_TOOLS" == "1" ]; then
     "$CI_DIR/install-tools.sh" --dev
 fi
@@ -124,6 +125,7 @@ _build_sdist () {
 _build_wheel () {
     local args
     read -ra args <<<"$*"
+    rm -rf build
     rm -f "$WHEELHOUSE/$PKG_NAME"
     if [ "$IS_CONDA" == "1" ] || [ "$IS_MINGW" == "1" ]; then
         $PYTHON -m build -n -x --wheel -o wheelhouse
