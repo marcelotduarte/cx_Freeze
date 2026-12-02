@@ -228,17 +228,14 @@ if [ "$INSTALL" == "1" ]; then
         $CONDA_EXE remove "$NORMALIZED_NAME" --force --yes || true
         $CONDA_EXE clean --index-cache --yes || true
         $CONDA_EXE install "$PKG_CONDA" --no-deps --yes
+    elif [ "$IS_MINGW" == "1" ]; then
+        pacman -R "$MINGW_PACKAGE_PREFIX-python-${NORMALIZED_NAME/_/-}" \
+            -dd --noconfirm || true
+        python -m installer --prefix="$MINGW_PREFIX" --overwrite-existing \
+            "$WHEELHOUSE/$PKG_NAME"
     else
-        if [ "$IS_MINGW" == "1" ]; then
-            pacman -R "$MINGW_PACKAGE_PREFIX-python-${NORMALIZED_NAME/_/-}" \
-                -dd --noconfirm || true
-            pip uninstall --break-system-packages "$NORMALIZED_NAME" -y || true
-            PIP_COMMAND="pip install --break-system-packages --ignore-installed"
-        else
-            PIP_COMMAND="uv pip install --no-build --prerelease=allow --reinstall"
-        fi
-        $PIP_COMMAND "$NORMALIZED_NAME==$NORMALIZED_VERSION" -f "$WHEELHOUSE" \
-            --no-deps --no-index
+        uv pip install --no-build --no-deps --no-index --prerelease=allow --reinstall \
+            "$NORMALIZED_NAME==$NORMALIZED_VERSION" -f "$WHEELHOUSE"
     fi
     echo "::endgroup::"
 fi

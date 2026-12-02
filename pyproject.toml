@@ -79,7 +79,7 @@ Workflows = "https://github.com/marcelotduarte/cx_Freeze/actions?query=branch:ma
 
 [dependency-groups]
 dev = [
-    "prek>=0.5.12,<0.6.0",
+    "prek==0.6.0",
 ]
 doc = [
     "sphinx>=9.1.1,<=9.2.0",
@@ -108,7 +108,7 @@ include-package-data = true
 zip-safe = true
 
 [tool.setuptools.exclude-package-data]
-"*" = ["*.pyc", "*.pyo"]
+"*" = ["*.pyc", "*.pyo", "__pycache__"]
 
 [tool.setuptools.packages.find]
 exclude = ["samples", "tests*"]

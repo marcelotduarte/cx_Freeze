@@ -144,10 +144,15 @@ if [ "$IS_CONDA" == "1" ]; then
     $CONDA_EXE install -c conda-forge "${pkgs[@]}" -S -q -y
 elif [ "$IS_MINGW" == "1" ]; then
     # Packages to install
-    pkgs=("$MINGW_PACKAGE_PREFIX-python-build")
-    if ! which python &>/dev/null; then
-        pkgs+=("$MINGW_PACKAGE_PREFIX-python")
-    fi
+    pkgs=(
+      "${MINGW_PACKAGE_PREFIX}-ca-certificates"
+      "${MINGW_PACKAGE_PREFIX}-cc"
+      "${MINGW_PACKAGE_PREFIX}-tools"
+      "${MINGW_PACKAGE_PREFIX}-python"
+      "${MINGW_PACKAGE_PREFIX}-python-build"
+      "${MINGW_PACKAGE_PREFIX}-python-installer"
+      "${MINGW_PACKAGE_PREFIX}-python-setuptools"
+    )
 
     # Dependencies of the project
     if [ -f requirements.txt ]; then
@@ -218,11 +223,14 @@ else
     PY_VER_FOR_TOOLS="3.14"
     if [ "$INSTALL_DEV" == "1" ] && [ -f requirements-dev.txt ]; then
         while read -r line; do
-            name=$(echo "$line" | awk -F '[><=]+' '{ print $1 }')
-            if [ "$name" == "cibuildwheel" ] && [ "$IS_UV" == "1" ]; then
-                uv tool install -p "$PY_VER_FOR_TOOLS" "$line"
-            else
-                uv pip install --upgrade "$name"
+            if [[ $line != *sys_platform* ]] || \
+               [[ $line == *sys_platform*==*${PY_PLATFORM}* ]]; then
+                name=$(echo "$line" | awk -F '[><=]+' '{ print $1 }')
+                if [ "$name" == "cibuildwheel" ] && [ "$IS_UV" == "1" ]; then
+                    uv tool install -p "$PY_VER_FOR_TOOLS" "$line"
+                else
+                    uv pip install --upgrade "$name"
+                fi
             fi
         done < requirements-dev.txt
     fi
