@@ -3,5 +3,5 @@ sphinx-inline-tabs==2025.12.21.14
 sphinx-issues==6.0.0
 sphinx-new-tab-link==0.8.2
 furo==2025.12.19
-soupsieve==4.1.0
+soupsieve==4.1.3
 myst-parser==5.2.0
