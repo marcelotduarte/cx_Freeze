@@ -8,7 +8,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from cx_Freeze._compat import ABI_THREAD, IS_CONDA, IS_LINUX, IS_X86_64
+from cx_Freeze._compat import (
+    ABI_THREAD,
+    IS_ARM_64,
+    IS_CONDA,
+    IS_LINUX,
+    IS_X86_64,
+)
 
 if TYPE_CHECKING:
     from tests.conftest import TempPackage
@@ -41,6 +47,12 @@ pyproject.toml
 """
 
 
+@pytest.mark.xfail(
+    IS_CONDA and IS_LINUX and IS_ARM_64,
+    raises=ModuleNotFoundError,
+    reason="conda-forge does not support pymupdf on Linux aarch64",
+    strict=not bool(int(os.getenv("PYTEST_LAX_XFAIL", "0"))),
+)
 @pytest.mark.xfail(
     sys.version_info[:2] >= (3, 15) and ABI_THREAD == "t",
     raises=ModuleNotFoundError,

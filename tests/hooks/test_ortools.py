@@ -15,6 +15,7 @@ from cx_Freeze._compat import (
     IS_MACOS,
     IS_MINGW,
     IS_WINDOWS,
+    IS_X86_64,
 )
 
 if TYPE_CHECKING:
@@ -218,7 +219,7 @@ if IS_LINUX:
             # for Python 3.11-3.15
             ORTOOLS_VERSIONS.append("ortools>=10.0.0rc1")
 elif ABI_THREAD == "" and not (IS_WINDOWS and IS_ARM_64):
-    if version_info <= (3, 14):
+    if version_info <= (3, 14) and not (IS_CONDA and IS_MACOS and IS_X86_64):
         # for Python 3.11-3.14 on macOS and Windows
         ORTOOLS_VERSIONS.append("ortools>=9.15.0,<10.0.0")
     if not IS_CONDA:
