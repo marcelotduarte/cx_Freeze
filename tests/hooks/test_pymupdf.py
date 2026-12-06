@@ -48,9 +48,9 @@ pyproject.toml
 
 
 @pytest.mark.xfail(
-    IS_CONDA and IS_LINUX and IS_ARM_64,
+    sys.version_info[:2] >= (3, 15) and IS_CONDA and IS_LINUX and IS_ARM_64,
     raises=ModuleNotFoundError,
-    reason="conda-forge does not support pymupdf on Linux aarch64",
+    reason="conda-forge doesn't support pymupdf on Python 3.15+ Linux aarch64",
     strict=not bool(int(os.getenv("PYTEST_LAX_XFAIL", "0"))),
 )
 @pytest.mark.xfail(

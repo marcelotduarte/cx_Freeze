@@ -19,7 +19,7 @@ __all__ = ["Hook"]
 class Hook(ModuleHook):
     """The Hook class for rasterio.
 
-    Tested rasterio versions of pypi from 1.3.0 to 1.5.0
+    Tested rasterio versions of pypi from 1.3.0 to 1.5.2
     """
 
     def rasterio(self, finder: ModuleFinder, module: Module) -> None:
