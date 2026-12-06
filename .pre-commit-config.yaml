@@ -60,13 +60,13 @@ repos:
         exclude: (?x)^(cx_Freeze/hooks/global_names.py)$
 
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: c035d5c3fc2ce295b961030061d09de67d9203dc # frozen: v3.10.1
+    rev: 82ec50716e4107c0131e9d07e4c115d8973d6892 # frozen: v3.10.2
     hooks:
       - id: prettier
         types_or: [yaml, markdown, html, css, scss, javascript, json]
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: fd00f93b7c358efd655079ccb094c0dc2afef32b # frozen: v1.0.0
+    rev: 215bb92118226d035c9249075d1fe9808f8482f2 # frozen: v1.2.0
     hooks:
       - id: ty
         args: [--no-sync]
