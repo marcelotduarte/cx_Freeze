@@ -227,7 +227,8 @@ if [ "$INSTALL" == "1" ]; then
         fi
         $CONDA_EXE remove "$NORMALIZED_NAME" --force --yes || true
         $CONDA_EXE clean --index-cache --yes || true
-        $CONDA_EXE install "$PKG_CONDA" --no-deps --yes
+        #$CONDA_EXE install "$PKG_CONDA" --no-deps --yes
+        $CONDA_EXE pypi install "$PKG_CONDA" --ignore-channels --yes
     elif [ "$IS_MINGW" == "1" ]; then
         pacman -R "$MINGW_PACKAGE_PREFIX-python-${NORMALIZED_NAME/_/-}" \
             -dd --noconfirm || true
