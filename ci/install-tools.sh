@@ -72,6 +72,7 @@ if [ "$IS_CONDA" == "1" ]; then
     # Install rattler-solver for faster solves
     echo "Update conda to use rattler-solver with conda-pypi plugin"
     $CONDA_EXE install -n base "conda>=26.5" --quiet --yes
+    $CONDA_EXE self update --quiet --yes
     $CONDA_EXE config --set solver rattler
     if ! which python &>/dev/null; then
         $CONDA_EXE install -c conda-forge python -S -q -y

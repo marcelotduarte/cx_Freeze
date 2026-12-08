@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from importlib.machinery import EXTENSION_SUFFIXES
 from importlib.metadata import PathDistribution
 from importlib.metadata import version as metadata_version
@@ -162,7 +163,15 @@ class DistributionCache(PathDistribution):
     def installer(self) -> str:
         """Return the installer (pip, conda) for the distribution package."""
         # consider 'uv' as 'pip'
-        value = self.read_text("INSTALLER") or "pip"
+        value = self.read_text("INSTALLER")
+        if value is None:
+            # check if is a conda package
+            conda_meta = Path(sys.prefix, "conda-meta")
+            pattern = f"{self.normalized_name}-*.json"
+            if next(conda_meta.glob(pattern), None) is not None:
+                value = "conda"
+            else:
+                value = "pip"
         return value.splitlines()[0].replace("uv", "pip")
 
     def locate_file(self, path: StrPath) -> Path:
