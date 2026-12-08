@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import sys
 from importlib.machinery import SourceFileLoader
+from pathlib import Path
 from textwrap import dedent
 from typing import TYPE_CHECKING
 
-from cx_Freeze._compat import IS_MACOS
+from cx_Freeze._compat import IS_CONDA, IS_MACOS, IS_WINDOWS
 from cx_Freeze.module import ModuleHook
 
 if TYPE_CHECKING:
@@ -28,23 +30,37 @@ class Hook(ModuleHook):
         The rasterio package loads items within itself in a way that causes
         problems without libs and data being present.
         """
+        if module.in_file_system == 0 and IS_MACOS and not IS_CONDA:
+            # rasterio fails in macOS using zipfile
+            module.in_file_system = 1
         # TODO: this can be optimized w/ finder.exclude_module("rasterio.rio")?
         finder.include_package("rasterio")
 
-        if module.in_file_system == 0 and module.file:
-            if IS_MACOS:  # rasterio fails in macOS using zipfile
-                module.in_file_system = 1
-                return
-            # in zip file
-            source_path = module.file.parent / "gdal_data"
-            if source_path.is_dir():
+        dist = module.root.distribution
+        if dist is None:
+            return
+        if dist.installer == "conda":
+            if IS_WINDOWS:
+                gdal_data = Path(sys.base_prefix, "Library", "share", "gdal")
+                proj_data = Path(sys.base_prefix, "Library", "share", "proj")
+            else:
+                gdal_data = Path(sys.base_prefix, "share", "gdal")
+                proj_data = Path(sys.base_prefix, "share", "proj")
+        elif module.in_file_system == 0 and module.file:
+            gdal_data = module.file.parent / "gdal_data"
+            proj_data = module.file.parent / "proj_data"
+        else:
+            gdal_data = None
+            proj_data = None
+
+        if gdal_data and proj_data:
+            if gdal_data.is_dir():
                 finder.include_files(
-                    source_path, "share/gdal", copy_dependent_files=False
+                    gdal_data, "share/gdal", copy_dependent_files=False
                 )
-            source_path = module.file.parent / "proj_data"
-            if source_path.is_dir():
+            if proj_data.is_dir():
                 finder.include_files(
-                    source_path, "share/proj", copy_dependent_files=False
+                    proj_data, "share/proj", copy_dependent_files=False
                 )
             patch = r"""
                 # cx_Freeze patch start
@@ -84,6 +100,7 @@ class Hook(ModuleHook):
         version = tuple(map(int, dist.version[:3])) if dist else (0, 0, 0)
         if version != (1, 5, 0):
             return
+        # Fix for rasterio 1.5.0 only
         loader = module.loader
         if not isinstance(loader, SourceFileLoader):
             return
