@@ -28,7 +28,7 @@ classifiers = [
 ]
 dependencies = [
     "freeze-core>=0.6.1 ;python_version < '3.15'",
-    "freeze-core>=0.8.1 ;python_version >= '3.15'",
+    "freeze-core>=0.8.2 ;python_version >= '3.15'",
     "packaging>=25.0",
     "setuptools>=78.1.1,<85.0",
     # Linux
@@ -79,7 +79,7 @@ Workflows = "https://github.com/marcelotduarte/cx_Freeze/actions?query=branch:ma
 
 [dependency-groups]
 dev = [
-    "prek==0.6.0",
+    "prek==0.6.1",
 ]
 doc = [
     "sphinx>=9.1.1,<=9.2.0",
