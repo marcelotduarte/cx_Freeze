@@ -1,5 +1,5 @@
 coverage>=7.13.0
-filelock>=4.2.1
+filelock>=4.3.0
 pytest>=9.0.3,<=9.3.0
 pluggy==1.7.0
 pytest-mock==3.17.0

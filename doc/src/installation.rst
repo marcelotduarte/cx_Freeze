@@ -62,7 +62,7 @@ Python requirements are installed automatically by pip, uv, conda or pacman.
    freeze-core >=0.6.1
    packaging >=25.0
    setuptools >=78.1.1,<85.0
-   filelock >=3.20.3           #  Linux
+   filelock >=4.3.0            #  Linux
    patchelf >=0.16.1           #  Linux
    dmgbuild >=1.6.1            #  macOS
    lief >=0.16.0,<1.1.0        #  Windows
