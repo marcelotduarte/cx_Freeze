@@ -226,9 +226,9 @@ if [ "$INSTALL" == "1" ]; then
             PKG_CONDA="$WHEELHOUSE/conda/$LOWER_NAME/noarch/$PKG_BASENAME-pypi_0.conda"
         fi
         $CONDA_EXE remove "$NORMALIZED_NAME" --force --yes || true
-        $CONDA_EXE clean --index-cache --yes || true
-        #$CONDA_EXE install "$PKG_CONDA" --no-deps --yes
-        $CONDA_EXE pypi install "$PKG_CONDA" --ignore-channels --yes
+        $CONDA_EXE clean --index-cache --quiet --yes || true
+        #$CONDA_EXE install "$PKG_CONDA" --no-deps --quiet --yes
+        $CONDA_EXE pypi install "$PKG_CONDA" --ignore-channels --quiet --yes
     elif [ "$IS_MINGW" == "1" ]; then
         pacman -R "$MINGW_PACKAGE_PREFIX-python-${NORMALIZED_NAME/_/-}" \
             -dd --noconfirm || true
