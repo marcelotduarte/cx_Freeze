@@ -199,31 +199,38 @@ pyproject.toml
 
 ORTOOLS_VERSIONS = []
 version_info = sys.version_info[:2]
-if version_info <= (3, 11) and not (IS_WINDOWS and IS_ARM_64):
-    ORTOOLS_VERSIONS.append("ortools~=9.6.0")
-if IS_LINUX:
-    from platform import libc_ver
+if IS_CONDA:
+    if version_info <= (3, 11) and IS_LINUX:
+        # ortools 9.6: Python 3.11 on linux-64 and linux-aarch64
+        ORTOOLS_VERSIONS.append("ortools==9.6")
+    if version_info <= (3, 14) and not (IS_MACOS and IS_X86_64):
+        # ortools 9.15: Python 3.11-3.14 for linux-*, macosx-arm64 and win-64
+        ORTOOLS_VERSIONS.append("ortools==9.15")
+else:
+    if version_info <= (3, 11) and not (IS_WINDOWS and IS_ARM_64):
+        ORTOOLS_VERSIONS.append("ortools~=9.6.0")
+    if IS_LINUX:
+        from platform import libc_ver
 
-    version_raw = libc_ver()
-    version = tuple(map(int, version_raw[1].split(".")))
-    if version < (2, 28):
-        # for Python 3.11-3.14
-        ORTOOLS_VERSIONS.append("ortools>=9.11.0,<10.0.0")
-    else:
-        if (version_info <= (3, 14) and ABI_THREAD == "") or (
-            version_info == (3, 14) and ABI_THREAD == "t"
-        ):
-            # for Python 3.11-3.14 and 3.14t
+        version_raw = libc_ver()
+        version = tuple(map(int, version_raw[1].split(".")))
+        if version < (2, 28):
+            # Python 3.11-3.14
+            ORTOOLS_VERSIONS.append("ortools>=9.11.0,<10.0.0")
+        else:
+            if (version_info <= (3, 14) and ABI_THREAD == "") or (
+                version_info == (3, 14) and ABI_THREAD == "t"
+            ):
+                # Python 3.11-3.14 and 3.14t
+                ORTOOLS_VERSIONS.append("ortools>=9.15.0,<10.0.0")
+            if ABI_THREAD == "" and not IS_ARM_64:
+                # Python 3.11-3.15
+                ORTOOLS_VERSIONS.append("ortools>=10.0.0rc1")
+    elif ABI_THREAD == "" and not (IS_WINDOWS and IS_ARM_64):
+        if version_info <= (3, 14):
+            # Python 3.11-3.14 on macOS and Windows
             ORTOOLS_VERSIONS.append("ortools>=9.15.0,<10.0.0")
-        if ABI_THREAD == "" and not IS_ARM_64 and not IS_CONDA:
-            # for Python 3.11-3.15
-            ORTOOLS_VERSIONS.append("ortools>=10.0.0rc1")
-elif ABI_THREAD == "" and not (IS_WINDOWS and IS_ARM_64):
-    if version_info <= (3, 14) and not (IS_CONDA and IS_MACOS and IS_X86_64):
-        # for Python 3.11-3.14 on macOS and Windows
-        ORTOOLS_VERSIONS.append("ortools>=9.15.0,<10.0.0")
-    if not IS_CONDA:
-        # for Python 3.11-3.15 on macOS and Windows
+        # Python 3.11-3.15 on macOS and Windows
         ORTOOLS_VERSIONS.append("ortools>=10.0.0rc1")
 
 
