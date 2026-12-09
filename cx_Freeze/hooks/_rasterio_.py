@@ -66,9 +66,10 @@ class Hook(ModuleHook):
                 # cx_Freeze patch start
                 import os as _os
                 import sys as _sys
+
+                _prefix = _os.path.normpath(_sys.prefix)
                 _os.environ.setdefault(
-                    "GDAL_DATA",
-                    _os.path.join(_sys.prefix, "share", "gdal")
+                    "GDAL_DATA", _os.path.join(_prefix, "share", "gdal")
                 )
                 # cx_Freeze patch end
             """
