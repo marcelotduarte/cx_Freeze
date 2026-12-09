@@ -102,3 +102,48 @@ def test_import_distributions_shared_package(
     result = tmp_package.run("python test.py", env=env)
     assert result.ret == 0, result.stderr
     assert result.outlines[-1] == "pkga"
+
+
+NAMESPACE_DISTRIBUTIONS = """\
+sharedspace/core/__init__.py
+    VERSION = "1.0"
+sharedspace/plugins/extra.py
+    VERSION = "2.0"
+sharedspace_core-1.0.dist-info/METADATA
+    Metadata-Version: 2.1
+    Name: sharedspace-core
+    Version: 1.0
+sharedspace_core-1.0.dist-info/RECORD
+    sharedspace/core/__init__.py,,
+sharedspace_extra-2.0.dist-info/METADATA
+    Metadata-Version: 2.1
+    Name: sharedspace-extra
+    Version: 2.0
+sharedspace_extra-2.0.dist-info/RECORD
+    sharedspace/plugins/extra.py,,
+test.py
+    from cx_Freeze import ConstantsModule, ModuleFinder
+
+    finder = ModuleFinder(ConstantsModule())
+    for name in ("sharedspace.core", "sharedspace.plugins.extra"):
+        module = finder.include_module(name)
+        print(module.distribution.name if module.distribution else "missing")
+    cached = sorted(finder.cache_path.glob("sharedspace*.dist-info"))
+    print(*(path.name for path in cached))
+"""
+
+
+def test_import_distributions_shared_namespace(
+    tmp_package: TempPackage,
+) -> None:
+    """Cache each imported module's distribution in a shared namespace."""
+    tmp_package.create(NAMESPACE_DISTRIBUTIONS)
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(sys.path)
+    result = tmp_package.run("python test.py", env=env)
+    assert result.ret == 0, result.stderr
+    assert result.outlines[-3:] == [
+        "sharedspace-core",
+        "sharedspace-extra",
+        "sharedspace_core-1.0.dist-info sharedspace_extra-2.0.dist-info",
+    ]
