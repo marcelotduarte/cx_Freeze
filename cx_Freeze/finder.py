@@ -52,7 +52,7 @@ from cx_Freeze.hooks.unused_modules import (
 from cx_Freeze.module import ConstantsModule, Module
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Iterator, Mapping, Sequence
     from importlib.abc import Loader
 
     from cx_Freeze._typing import (
@@ -799,24 +799,57 @@ class ModuleFinder:
             if module_name.startswith(f"{name}.") and module is None
         }
 
+    @staticmethod
+    def _distribution_submodules(
+        import_name: str, distribution: Distribution
+    ) -> Iterator[str]:
+        """Find the import names of a distribution's files under a package."""
+        suffixes = tuple(ALL_SUFFIXES)
+        for file in distribution.files or ():
+            parts = file.parts
+            if (
+                len(parts) < 2
+                or parts[0] != import_name
+                or not file.name.endswith(suffixes)
+            ):
+                continue
+            # Extension modules may have an ABI tag before the suffix.
+            filename = file.name.partition(".")[0]
+            parts = parts[:-1]
+            if filename != "__init__":
+                parts = (*parts, filename)
+            if len(parts) > 1:
+                yield ".".join(parts)
+
     @cached_property
     def import_distributions(self) -> Mapping[str, Distribution]:
         """Return a mapping of imports to their distributions."""
         imports = {}
+        submodules = {}
         dists = {d.name: d for d in distributions(path=self.path)}
         found = set()
         for import_name, packages in packages_distributions().items():
             candidates = []
+            available = []
             for dist_name in dict.fromkeys(packages):
                 if dist_name not in dists:
                     # Normally setuptools _vendor packages are not found
                     # because they are excluded from the self.path.
                     continue
+                available.append(dist_name)
                 if "." in dist_name:  # namespace package
                     imports[dist_name] = dists[dist_name]
                     found.add(dist_name)
                 else:
                     candidates.append(dist_name)
+            if len(available) > 1:
+                # A shared namespace can contain modules from multiple
+                # distributions. Keep their metadata reachable separately.
+                for name in available:
+                    for submodule in self._distribution_submodules(
+                        import_name, dists[name]
+                    ):
+                        submodules.setdefault(submodule, dists[name])
             if not candidates:
                 continue
             # Several distributions can install files into the same import
@@ -840,7 +873,7 @@ class ModuleFinder:
             # Even if the imports are not detected, include these distributions
             # as they will be useful for manual updates.
             imports.update(dists)
-        return imports
+        return {**submodules, **imports}
 
     def include_file_as_module(
         self, path: StrPath, name: str | None = None
