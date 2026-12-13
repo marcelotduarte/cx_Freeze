@@ -1,6 +1,76 @@
 8.x releases
 ############
 
+Version 8.8 (2026-12-13)
+------------------------
+
+#)  Bump version: 8.8.0.dev0 → 8.8.0 [skip tests] (:pr:`3501`) :user:`marcelotduarte`
+#)  chore: prepare to release (:pr:`3500`) :user:`marcelotduarte`
+#)  fix: keep metadata for distributions sharing an import namespace (:pr:`3499`) :user:`rajivranganath3`
+#)  security: upgrade filelock to avoid vulnerabilities [skip tests] (:pr:`3497`) :user:`marcelotduarte`
+#)  tests: fix tests of ortools on conda-forge [skip tests] (:pr:`3496`) :user:`marcelotduarte`
+#)  fix: detects the correct installer in conda-forge when not defined (:pr:`3495`) :user:`marcelotduarte`
+#)  hooks: rasterio on conda-forge (:pr:`3494`) :user:`marcelotduarte`
+#)  hooks: rtree on conda-forge windows [skip tests] (:pr:`3492`) :user:`marcelotduarte`
+#)  tests: cryptography pass on Windows arm64 and make some tests pass on conda-forge [skip tests] (:pr:`3491`) :user:`marcelotduarte`
+#)  build: improve build and tests (:pr:`3490`) :user:`marcelotduarte`
+#)  build(deps): bump soupsieve from 4.1.0 to 4.1.3 in the monthly-batch group (:pr:`3489`) :user:`dependabot`
+#)  build(deps): bump the monthly-batch group with 9 updates (:pr:`3488`) :user:`dependabot`
+#)  hooks: optimize vtk (:pr:`3487`) :user:`marcelotduarte`
+#)  chore: improve build (:pr:`3486`) :user:`marcelotduarte`
+#)  hooks: vtk (mingw), pymupdf (mingw, conda) [skip tests] (:pr:`3485`) :user:`marcelotduarte`
+#)  tests: fix support for testing in MSYS2 [skip tests] (:pr:`3484`) :user:`marcelotduarte`
+#)  tests: make some tests pass on Windows ARM64 (:pr:`3483`) :user:`marcelotduarte`
+#)  hooks: ortools 10.0.0rc1 (:pr:`3482`) :user:`marcelotduarte`
+#)  tests: tiny improvements for conda on windows (:pr:`3481`) :user:`marcelotduarte`
+#)  tests: install metapackage python-gil to block interpreter switching in conda-forge (:pr:`3480`) :user:`marcelotduarte`
+#)  chore: improve the inclusion/exclusion of binary files (:pr:`3474`) :user:`marcelotduarte`
+#)  fix: cxfreeze --help and --help-commands (:pr:`3479`) :user:`marcelotduarte`
+#)  security: remediation for vulnerabilities in dependency (:pr:`3476`) :user:`marcelotduarte`
+#)  chore: update ty rules (:pr:`3475`) :user:`marcelotduarte`
+#)  hooks: minor revision (:pr:`3473`) :user:`marcelotduarte`
+#)  security: upgrade dependencies to avoid detected vulnerabilities [skip tests] (:pr:`3472`) :user:`marcelotduarte`
+#)  hooks: rtree on conda-forge (:pr:`3471`) :user:`marcelotduarte`
+#)  tests: improvements for conda environment (:pr:`3470`) :user:`marcelotduarte`
+#)  build(deps): bump the monthly-batch group with 11 updates (:pr:`3468`) :user:`dependabot`
+#)  bdist_rpm: support rpmbuild 6 and issues with rpm and ssl on AlmaLinux 8 (:pr:`3469`) :user:`marcelotduarte`
+#)  chore: Drop python 3.10 support (:pr:`3466`) :user:`marcelotduarte`
+#)  bdist_appimage: support for appimagetool build 333 (:pr:`3465`) :user:`marcelotduarte`
+#)  feat: opt in to write freeze-core stdlib modules into library.zip (:pr:`3455`) :user:`mvanhorn`
+#)  hooks: scikit-image 0.27rc1 (:pr:`3464`) :user:`marcelotduarte`
+#)  Bump version: 8.7.4 → 8.8.0.dev0 [skip tests] (:pr:`3463`) :user:`marcelotduarte`
+#)  Bump version: 8.7.4.dev0 → 8.7.4 [skip tests] (:pr:`3462`) :user:`marcelotduarte`
+#)  finder: prefer the distribution named after the import package (:pr:`3459`) :user:`lzy00419`
+#)  hooks: winrt 4+ (:pr:`3461`) :user:`marcelotduarte`
+#)  Bump version: 8.7.3 → 8.7.4.dev0 [skip tests] (:pr:`3460`) :user:`marcelotduarte`
+#)  Bump version: 8.7.3.dev0 → 8.7.3 [skip tests] (:pr:`3458`) :user:`marcelotduarte`
+#)  build: update dev tools to make some tests pass on conda (:pr:`3457`) :user:`marcelotduarte`
+#)  freezer: fix dependency parser using patchelf and use it for conda-forge (:pr:`3454`) :user:`marcelotduarte`
+#)  tests: improve tests on conda (:pr:`3453`) :user:`marcelotduarte`
+#)  Bump version: 8.7.2 → 8.7.3.dev0 [skip tests] (:pr:`3452`) :user:`marcelotduarte`
+#)  Bump version: 8.7.2.dev0 → 8.7.2 [skip tests] (:pr:`3451`) :user:`marcelotduarte`
+#)  tests: prepare to release (:pr:`3450`) :user:`marcelotduarte`
+#)  chore: add new build-sdist workflow (:pr:`3448`) :user:`marcelotduarte`
+#)  freeze: abi3t packages requires python3t.dll on Python 3.15+ (:pr:`3447`) :user:`marcelotduarte`
+#)  build(deps): bump the monthly-batch group across 1 directory with 7 updates (:pr:`3446`) :user:`dependabot`
+#)  hooks: include unittest for torch (:pr:`3444`) :user:`lzy00419`
+#)  tests: skip test because cryptography hook does not cover Python 3.15t on Windows yet (:pr:`3445`) :user:`marcelotduarte`
+#)  tests: improve anyio tests (:pr:`3441`) :user:`marcelotduarte`
+#)  Bump version: 8.7.1 → 8.7.2.dev0 [skip tests] (:pr:`3440`) :user:`marcelotduarte`
+#)  Bump version: 8.7.1.dev0 → 8.7.1 [skip tests] (:pr:`3439`) :user:`marcelotduarte`
+#)  ci: always run codeql when using a new 'skip tests' comment instead of 'skip ci' (:pr:`3438`) :user:`marcelotduarte`
+#)  fix: make typecheck pass with ty 0.0.83 (:pr:`3437`) :user:`marcelotduarte`
+#)  ci: use ubuntu-slim and minor tweaks (:pr:`3436`) :user:`marcelotduarte`
+#)  tests: simplify conftest (remove venv scope) (:pr:`3435`) :user:`marcelotduarte`
+#)  hooks: pandas 3.0.6 (Python 3.15) (:pr:`3434`) :user:`marcelotduarte`
+#)  hooks: sklearn 1.9.x (:pr:`3433`) :user:`marcelotduarte`
+#)  tests: refactor conftest to improve testing in conda env (:pr:`3432`) :user:`marcelotduarte`
+#)  build(deps): bump the monthly-batch group with 8 updates (:pr:`3430`) :user:`dependabot`
+#)  tests: tweaks to better testing on conda (:pr:`3429`) :user:`marcelotduarte`
+#)  tests: make tests pass on macOS Intel and ty on Windows (:pr:`3428`) :user:`marcelotduarte`
+#)  tests: make tests pass on Windows arm64 and MSYS2 (:pr:`3427`) :user:`marcelotduarte`
+#)  Bump version: 8.7.0 → 8.7.1.dev0 [ci skip] (:pr:`3426`) :user:`marcelotduarte`
+
 Version 8.7 (2026-08-21)
 ------------------------
 

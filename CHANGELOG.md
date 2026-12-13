@@ -3,6 +3,14 @@ performance as the original script.
 
 It is cross-platform and should work on any platform that Python runs on.
 
+# Version 8.8 (2026-12-13)
+
+- New option `include-frozen-modules`
+- Updated hooks, including tkinter using tcl/tk 9 on Python 3.14.7+
+- Improved support for Windows ARM64, conda-forge and MSYS2
+- Drop python 3.10 support
+- Updated hooks and bug fixes.
+
 # Version 8.7 (2026-08-21)
 
 - Support for Python 3.15 and 3.15t (cx_Freeze and freeze-core 0.7.x)
