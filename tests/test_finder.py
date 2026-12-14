@@ -38,6 +38,8 @@ test.py
 """
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from pytest_mock import MockerFixture
 
     from tests.conftest import TempPackage
@@ -147,3 +149,29 @@ def test_import_distributions_shared_namespace(
         "sharedspace-extra",
         "sharedspace_core-1.0.dist-info sharedspace_extra-2.0.dist-info",
     ]
+
+
+@pytest.mark.parametrize(("first", "second"), [("1.0", "2.0"), ("2.0", "1.0")])
+def test_distribution_search_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, first: str, second: str
+) -> None:
+    """Cache metadata from the same installation as the imported module."""
+    for version in (second, first):
+        root = tmp_path / version
+        info = root / f"model_backend-{version}.dist-info"
+        info.mkdir(parents=True)
+        (root / "model_backend.py").write_text(
+            f"__version__ = '{version}'", encoding="utf-8"
+        )
+        (info / "METADATA").write_text(
+            f"Name: model-backend\nVersion: {version}\n", encoding="utf-8"
+        )
+        (info / "RECORD").write_text("model_backend.py,,\n", encoding="utf-8")
+        monkeypatch.syspath_prepend(root)
+
+    finder = ModuleFinder(ConstantsModule())
+    module = finder.include_module("model_backend")
+    assert module is not None
+    assert module.file == tmp_path / first / "model_backend.py"
+    assert module.distribution is not None
+    assert module.distribution.metadata["Version"] == first
