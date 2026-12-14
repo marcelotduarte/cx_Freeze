@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from contextlib import suppress
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -20,13 +21,27 @@ __all__ = ["Hook"]
 class Hook(ModuleHook):
     """The Hook class for AV (pyAV).
 
-    Supported pypi versions (tested from 11.0 to 19.0.2).
+    Supported pypi versions (tested from 11.0 to 19.1.0).
     """
 
     def av(self, finder: ModuleFinder, module: Module) -> None:
         """Hooks for AV (PyAV) package."""
         if module.in_file_system == 0:
             finder.include_package("av")
+            # 19.1.0+
+            loader = module.loader
+            if not isinstance(loader, SourceFileLoader):
+                return
+            source_code = loader.get_source(module.name)
+            if source_code is None or "_bundle" not in source_code:
+                return
+            source_code = source_code.replace("__file__", "__spec__.origin")
+            module.code = loader.source_to_code(
+                source_code,
+                loader.get_filename(module.name),
+                _optimize=finder.optimize,
+            )
+
         with suppress(ImportError):
             finder.include_module("av.deprecation")
 
