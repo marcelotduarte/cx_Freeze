@@ -4,8 +4,9 @@
 Version 8.8 (2026-12-13)
 ------------------------
 
-#)  Bump version: 8.8.0.dev0 → 8.8.0 [skip tests] (:pr:`3501`) :user:`marcelotduarte`
+#)  Bump version: 8.8.0.dev0 → 8.8.0 [skip tests] (:pr:`3502`) :user:`marcelotduarte`
 #)  chore: prepare to release (:pr:`3500`) :user:`marcelotduarte`
+#)  hooks: pyav 19.1.0 (:pr:`3501`) :user:`marcelotduarte`
 #)  fix: keep metadata for distributions sharing an import namespace (:pr:`3499`) :user:`rajivranganath3`
 #)  security: upgrade filelock to avoid vulnerabilities [skip tests] (:pr:`3497`) :user:`marcelotduarte`
 #)  tests: fix tests of ortools on conda-forge [skip tests] (:pr:`3496`) :user:`marcelotduarte`
