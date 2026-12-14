@@ -3,44 +3,51 @@ performance as the original script.
 
 It is cross-platform and should work on any platform that Python runs on.
 
+# Version 8.8 (2026-12-13)
+
+- build_exe: new option `include-frozen-modules`.
+- Improved support for Windows ARM64, conda-forge and MSYS2.
+- Drop Python 3.10 support.
+- Updated hooks and bug fixes.
+
 # Version 8.7 (2026-08-21)
 
-- Support for Python 3.15 and 3.15t (cx_Freeze and freeze-core 0.7.x)
-- Stop building wheels for experimental Python 3.13t (freeze-core 0.7.x)
+- Support for Python 3.15 and 3.15t (cx_Freeze and freeze-core 0.7.x).
+- Stop building wheels for experimental Python 3.13t (freeze-core 0.7.x).
 - Optimize/reduce the modules in the resulting frozen executable
-  (freeze-core 0.7.x)
-- Many optimizations to reduce memory usage and size of the frozen executable
-- Support kebab-case parameters in pyproject.toml
+  (freeze-core 0.7.x).
+- Many optimizations to reduce memory usage and size of the frozen executable.
+- Support kebab-case parameters in pyproject.toml.
 - Add support for CFBundleVersion on bdist_mac command
-  (uses [project] version information)
-- Add type checker and improve type annotation
-- Updated hooks, including tkinter using tcl/tk 9 on Python 3.14.7+
-- Improve documentation, especially regarding the cxfreeze script
+  (uses [project] version information).
+- Add type checker and improve type annotation.
+- Updated hooks, including tkinter using tcl/tk 9 on Python 3.14.7+.
+- Improve documentation, especially regarding the cxfreeze script.
 - Bug fixes.
 
 # Version 8.6 (2026-02-20)
 
 - Refactor bdist_msi to work better with pyproject:
-  - Added `output_name`, `product_name`, and `product_version` options
-  - Removed `target_name` option (breaking change)
-- Enable package discovery for src-layout
-- Updated hooks
+  - Added `output_name`, `product_name`, and `product_version` options;
+  - Removed `target_name` option (breaking change).
+- Enable package discovery for src-layout.
+- Updated hooks.
 - Bug fixes.
 
 # Version 8.5 (2025-11-24)
 
-- Separation into two distinct packages: cx_Freeze and freeze-core
-- Support for Python 3.14 and 3.14t (cx_Freeze and freeze-core)
-- Add support for Python 3.13t on Windows (freeze-core)
-- Add support for bdist_msi on Python 3.13 and 3.14 (python-msilib)
-- bdist_msi - fix for initial_target_dir and target_name
+- Separation into two distinct packages: cx_Freeze and freeze-core.
+- Support for Python 3.14 and 3.14t (cx_Freeze and freeze-core).
+- Add support for Python 3.13t on Windows (freeze-core).
+- Add support for bdist_msi on Python 3.13 and 3.14 (python-msilib).
+- bdist_msi - fix for initial_target_dir and target_name.
 - bdist_appimage - add runtime_file, sign, sign_key and updateinformation
   options.
-- bdist_appimage - add support for 'gui' app in desktop file
-- Apply security best practices
-- Fix a performance bug (optimized implementation of '\_find_editable_spec')
-- Refactor finder scan code
-- Drop Python 3.9 support
+- bdist_appimage - add support for 'gui' app in desktop file.
+- Apply security best practices.
+- Fix a performance bug (optimized implementation of '\_find_editable_spec').
+- Refactor finder scan code.
+- Drop Python 3.9 support.
 - Bug fixes, hooks, and tests.
 
 # Version 8.4 (2025-08-11)
