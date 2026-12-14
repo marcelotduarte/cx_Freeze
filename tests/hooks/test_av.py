@@ -29,7 +29,10 @@ pyproject.toml
     [project]
     name = "test_av"
     version = "0.1.2.3"
-    dependencies = ["av"]
+    dependencies = [
+        "av<=19.0.2; python_version <= '3.12'",
+        "av; python_version > '3.12'",
+    ]
 
     [tool.cxfreeze]
     executables = ["test_av.py"]
