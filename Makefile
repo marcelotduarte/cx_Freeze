@@ -75,8 +75,11 @@ tests:
 	cp -a samples "$(COV_TMPDIR)"/
 	cp -a tests "$(COV_TMPDIR)"/
 	cp -a wheelhouse "$(COV_TMPDIR)"/
-	cd "$(COV_TMPDIR)" && pytest -rpfEsXx -nauto --dist=loadfile tests/test_*.py tests/stdlib/test_*.py || true
-	cd "$(COV_TMPDIR)" && pytest -rpfEsXx -nauto --dist=loadfile tests/hooks/test_*.py || true
+	cd "$(COV_TMPDIR)" && (\
+	pytest -rpfEsXx -nauto --dist=loadfile tests/test_*.py tests/stdlib/test_*.py ||\
+	pytest --last-failed --last-failed-no-failures none || true) && (\
+	pytest -rpfEsXx -nauto --dist=loadfile tests/hooks/test_*.py ||\
+	pytest --last-failed --last-failed-no-failures none || true)
 
 .PHONY: cov
 cov:
@@ -87,8 +90,11 @@ cov:
 	cp -a samples "$(COV_TMPDIR)"/
 	cp -a tests "$(COV_TMPDIR)"/
 	cp -a wheelhouse "$(COV_TMPDIR)"/
-	cd "$(COV_TMPDIR)" && coverage run -m pytest -rpfEsXx -nauto --dist=loadfile tests/test_*.py tests/stdlib/test_*.py || true
-	cd "$(COV_TMPDIR)" && coverage run -m pytest -rpfEsXx -nauto --dist=loadfile --durations=20 tests/hooks/test_*.py || true
+	cd "$(COV_TMPDIR)" && (\
+	coverage run -m pytest -rpfEsXx -nauto --dist=loadfile tests/test_*.py tests/stdlib/test_*.py ||\
+	coverage run -m pytest --last-failed --last-failed-no-failures none || true) && (\
+	coverage run -m pytest -rpfEsXx -nauto --dist=loadfile --durations=20 tests/hooks/test_*.py ||\
+	coverage run -m pytest --last-failed --last-failed-no-failures none || true)
 	coverage combine --keep --quiet -a "$(COV_TMPDIR)"/
 	coverage report
 	coverage html
