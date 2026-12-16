@@ -97,7 +97,7 @@ tests = [
         "pluggy==1.7.0",
     "pytest-mock==3.17.0",
     "pytest-timeout==2.4.0",
-    "pytest-xdist==3.8.0",
+    "pytest-xdist==3.9.0",
 ]
 
 [tool.uv.dependency-groups]
@@ -213,6 +213,7 @@ filterwarnings = [
     "ignore::DeprecationWarning:setuptools.*",
 ]
 strict_parametrization_ids = true
+tmp_path_retention_policy = "failed"
 
 [tool.ruff]
 extend-exclude = [
