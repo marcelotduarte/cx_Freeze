@@ -826,7 +826,11 @@ class ModuleFinder:
         """Return a mapping of imports to their distributions."""
         imports = {}
         submodules = {}
-        dists = {d.name: d for d in distributions(path=self.path)}
+        # Match module lookup when a distribution is installed on multiple
+        # search paths: the first installation takes precedence.
+        dists: dict[str, Distribution] = {}
+        for dist in distributions(path=self.path):
+            dists.setdefault(dist.name, dist)
         found = set()
         for import_name, packages in packages_distributions().items():
             candidates = []
