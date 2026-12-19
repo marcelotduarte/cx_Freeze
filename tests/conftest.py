@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import errno
-import io
 import json
 import os
 import re
@@ -14,7 +13,6 @@ import subprocess
 import sys
 import sysconfig
 import tomllib
-from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from shutil import copytree, ignore_patterns, rmtree, which
@@ -202,16 +200,17 @@ class TempPackage:
         if command is None:
             command_file = self.path / "command"
             if command_file.exists():
-                command = command_file.read_bytes().decode()
+                command = command_file.read_bytes().decode()  # str
             elif self.path.joinpath("pyproject.toml").exists():
-                command = "cxfreeze build"
+                command = ["cxfreeze", "build"]
             else:
-                command = "python setup.py build"
+                command = ["python", "setup.py", "build"]
+        if isinstance(command, str):
+            command = command.split() if IS_WINDOWS else shlex.split(command)
         elif isinstance(command, Path):
-            command = os.fspath(command)
-        command = (
-            command.split() if isinstance(command, str) else list(command)
-        )
+            command = [os.fspath(command)]
+        else:
+            command = list(command)
 
         python_path = env and env.get("PYTHONPATH")  # pop
         if python_path:
@@ -225,11 +224,13 @@ class TempPackage:
                 command.insert(build_exe + 1, f"--include-path={python_path}")
 
         with self._lock:
-            return self.run(command, cwd=cwd, env=env, timeout=timeout)
+            return self._run(
+                command, cwd=cwd or self.path, env=env, timeout=timeout
+            )
 
     def run(
         self,
-        command: Sequence | Path,
+        command: Sequence[StrPath] | Path,
         cwd: StrPath | None = None,
         env: dict[str, str] | None = None,
         timeout: float | None = None,
@@ -237,13 +238,35 @@ class TempPackage:
         raise_on_timeout: bool = True,
     ) -> pytest.RunResult:
         """Execute a command, specified in 'command'."""
-        __tracebackhide__ = True
-        if isinstance(command, Path):
-            command = [os.fspath(command)]
         if isinstance(command, str):
             command = command.split() if IS_WINDOWS else shlex.split(command)
+        elif isinstance(command, Path):
+            command = [os.fspath(command)]
         else:
-            command = list(command)
+            command = [
+                arg.as_posix() if isinstance(arg, Path) else str(arg)
+                for arg in command
+            ]
+        return self._run(
+            command,
+            cwd=os.fspath(self.path if cwd is None else cwd),
+            env=env,
+            timeout=timeout,
+            raise_on_timeout=raise_on_timeout,
+        )
+
+    def _run(
+        self,
+        command: list[str],
+        cwd: StrPath,
+        env: dict[str, str] | None = None,
+        timeout: float | None = None,
+        *,
+        raise_on_timeout: bool = True,
+        show_capture: bool = True,
+    ) -> pytest.RunResult:
+        """Execute a command, specified in 'command' [internal]."""
+        __tracebackhide__ = True
 
         if command[0] == "cxfreeze":
             cxfreeze = which("cxfreeze", path=self.prefix / self.relative_bin)
@@ -265,7 +288,6 @@ class TempPackage:
         if command[0] == "python":
             command[0] = os.fspath(self.python)
 
-        cwd = os.fspath(self.path if cwd is None else cwd)
         try:
             process = subprocess.run(
                 command,
@@ -292,7 +314,7 @@ class TempPackage:
         if isinstance(stderr, bytes):
             stderr = stderr.decode()
         # print result as debug information if not using xdist or on error
-        if self._worker == "master" or returncode != 0:
+        if show_capture and (self._worker == "master" or returncode != 0):
             print(stdout, flush=True)
             print(stderr, file=sys.stderr)
 
@@ -415,13 +437,15 @@ class TempPackage:
             python = self.python.as_posix()
         else:
             python = Path(python).as_posix()
+
+        cmd = ["pip", "list", "--format=json"]
         if self.backend == "conda":
-            cmd = f"conda list --json -p {prefix} -q"
+            cmd = ["conda", "list", "--json", "-p", prefix, "--quiet"]
         elif self.backend == "uv":
-            cmd = f"uv pip list --format=json --python={python} -q"
+            cmd = ["uv", *cmd, f"--python={python}", "-q"]
         else:
-            cmd = f"{python} -m pip list --format=json"
-        result = self.run(cmd, cwd=self.system_path)
+            cmd = [python, "-m", *cmd]
+        result = self._run(cmd, cwd=self.system_path, show_capture=False)
         full_list: list[dict[str, str]] = json.loads(str(result.stdout))
         installed = []
         wheelhouse = self.system_path / "wheelhouse"
@@ -476,7 +500,7 @@ class TempPackage:
             packages[i] = conda_name
 
         prefix = self.prefix.as_posix()
-        cmd = ["conda", "install", "-p", prefix, "-S", *packages]
+        cmd = ["conda", "install", "-p", prefix]
         if deps is False:
             cmd.append("--no-deps")
         if index is False:
@@ -485,8 +509,8 @@ class TempPackage:
             cmd += ["-c", index]
         elif isinstance(index, Path):
             cmd += ["-c", index.as_posix(), "--strict-channel-priority"]
-        cmd += ["--quiet", "--yes"]
-        result = self.run(cmd, cwd=self.system_path)
+        cmd += ["-S", *packages, "--quiet", "--yes"]
+        result = self._run(cmd, cwd=self.system_path)
         if result.ret > 0:
             raise ModuleNotFoundError(" ".join(packages)) from None
         return result
@@ -501,9 +525,17 @@ class TempPackage:
                 editables.append(f"-e{package}")
 
         prefix = self.prefix.as_posix()
-        cmd = ["conda", "pypi", "install", "-p", prefix, *editables]
-        cmd += ["--quiet", "--yes"]
-        result = self.run(cmd, cwd=self.system_path)
+        cmd = [
+            "conda",
+            "pypi",
+            "install",
+            "-p",
+            prefix,
+            *editables,
+            "--quiet",
+            "--yes",
+        ]
+        result = self._run(cmd, cwd=self.system_path)
         if result.ret > 0:
             raise ModuleNotFoundError(" ".join(editables)) from None
         # restore setuptools version if changed
@@ -521,11 +553,11 @@ class TempPackage:
             except KeyError:
                 package = f"python-{pkg}"
             packages[i] = f"{MINGW_PACKAGE_PREFIX}-{package}"
-        packages: str = " ".join(packages)
-        cmd = f"pacman -S --needed --noconfirm --quiet {packages}"
-        result = self.run(cmd, cwd=self.system_path)
+
+        cmd = ["pacman", "-S", "--needed", "--noconfirm", "--quiet", *packages]
+        result = self._run(cmd, cwd=self.system_path)
         if result.ret > 0:
-            raise ModuleNotFoundError(packages) from None
+            raise ModuleNotFoundError(" ".join(packages)) from None
         return result
 
     def _install_pip(
@@ -561,46 +593,39 @@ class TempPackage:
                     [pkg.spec for pkg in installed if pkg.name in names]
                 )
 
-        packages: str = " ".join(packages)
+        cmd = ["pip", "install", *packages]
         if backend == "uv":
-            python = self.python.as_posix()
-            cmd = f"uv pip install --python={python} {packages}"
+            cmd = ["uv", *cmd, "--python", self.python.as_posix()]
             if binary:
-                cmd = f"{cmd} --no-build"
+                cmd.append("--no-build")
             if prerelease:
-                cmd = f"{cmd} --prerelease=allow --reinstall"
+                cmd += ["--prerelease=allow", "--reinstall"]
         else:
-            cmd = f"pip install {packages}"
             if binary:
-                cmd = f"{cmd} --prefer-binary"
+                cmd.append("--prefer-binary")
             if prerelease:
-                cmd = f"{cmd} --pre --force-reinstall"
+                cmd += ["--pre", "--force-reinstall"]
         if deps is False:
-            cmd = f"{cmd} --no-deps"
+            cmd.append("--no-deps")
         if index is False:
-            cmd = f"{cmd} --no-index"
+            cmd.append("--no-index")
         elif isinstance(index, str) and index.startswith("file:"):
-            cmd = f"{cmd} -f {index} --no-index"
+            cmd += ["-f", index, "--no-index"]
         elif isinstance(index, str):
-            cmd = f"{cmd} --index {index}"
+            cmd += ["--index", index]
         elif isinstance(index, Path):
-            cmd = f"{cmd} -f {index} --no-index"
-        if isolated:
-            prefix = self.path.joinpath(".tmp_prefix").as_posix()
-        else:
-            prefix = self.prefix.as_posix()
-        cmd = f"{cmd} --prefix={prefix}"
-        result = self.run(cmd, cwd=self.system_path)
+            cmd += ["-f", index.as_posix(), "--no-index"]
+        prefix = self.path.joinpath(".tmp_prefix") if isolated else self.prefix
+        cmd += ["--prefix", prefix.as_posix()]
+        result = self._run(cmd, cwd=self.system_path)
         if result.ret > 0:
-            raise ModuleNotFoundError(packages) from None
+            raise ModuleNotFoundError(" ".join(packages)) from None
 
         if saved:
             self._install_pip(saved, isolated=False)
 
         if isolated and not self._isolated:
-            tmp_site = os.path.normpath(
-                os.path.join(prefix, self.relative_site)
-            )
+            tmp_site = os.path.normpath(prefix / self.relative_site)
             self.monkeypatch.setenv("PYTHONPATH", tmp_site)
             self.monkeypatch.syspath_prepend(tmp_site)
             self._isolated = isolated
@@ -834,25 +859,25 @@ class TempPackageVenv(TempPackage):
     def _venv_conda(self) -> None:
         # create a new conda environment
         prefix = self.venv_prefix.as_posix()
-        cmd = f"conda create -p {prefix} -q -y python={PYTHON_VERSION}"
+        cmd = ["conda", "create", "-p", prefix, f"python={PYTHON_VERSION}"]
         # Add metapackage python-freethreading or python-gil
         # to avoid interpreter switching by the solver
         if ABI_THREAD == "t":
-            cmd += " python-freethreading"
+            cmd.append("python-freethreading")
         else:
-            cmd += " python-gil"
-        cmd += " --solver rattler"
-        self.run(cmd, cwd=self.system_path)
+            cmd.append("python-gil")
+        cmd += ["--solver", "rattler", "--quiet", "--yes"]
+        self._run(cmd, cwd=self.system_path)
 
     def _venv_pip(self) -> None:
         # create venv
         prefix = self.venv_prefix.as_posix()
         python = self.python.resolve().as_posix()
         if self.backend == "uv":
-            cmd = f"uv venv --clear --python={python} {prefix}"
+            cmd = ["uv", "venv", "--clear", f"--python={python}", prefix]
         else:
-            cmd = f"{python} -m venv --clear --upgrade-deps {prefix}"
-        self.run(cmd, cwd=self.system_path)
+            cmd = [python, "-m", "venv", "--clear", "--upgrade-deps", prefix]
+        self._run(cmd, cwd=self.system_path)
 
     def cleanup(self) -> None:
         super().cleanup()
@@ -860,19 +885,23 @@ class TempPackageVenv(TempPackage):
 
         # remove venv prefix (to reduce disk usage)
         if not self.request.config.option.venv_keep_prefix:
-            prefix = self.venv_prefix.as_posix()
+            prefix = self.venv_prefix
             if self.backend == "conda":
-                cmd = f"conda remove --all -p {prefix} -q -y --offline"
-                with (
-                    io.StringIO() as f,
-                    redirect_stdout(f),
-                    redirect_stderr(f),
-                ):
-                    self.run(cmd, cwd=self.system_path)
+                cmd = [
+                    "conda",
+                    "remove",
+                    "--all",
+                    "-p",
+                    prefix.as_posix(),
+                    "--offline",
+                    "--quiet",
+                    "--yes",
+                ]
+                self._run(cmd, cwd=self.system_path, show_capture=False)
             elif self.backend == "mingw":
                 # venv is not used in mingw
                 pass
-            elif Path(prefix).is_dir():
+            elif prefix and prefix.is_dir():
                 rmtree(prefix, ignore_errors=True)
 
 
