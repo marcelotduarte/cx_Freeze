@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from cx_Freeze._compat import ABI_THREAD, IS_CONDA, IS_LINUX, IS_MACOS
+from cx_Freeze._compat import ABI_THREAD, IS_CONDA
 
 if TYPE_CHECKING:
     from tests.conftest import TempPackage
@@ -44,10 +44,6 @@ pyproject.toml
 """
 
 
-@pytest.mark.skipif(
-    IS_CONDA and (IS_LINUX or IS_MACOS),
-    reason="av (pyAV) is too slow in conda-forge (Linux and macOS)",
-)
 @pytest.mark.xfail(
     sys.version_info[:2] >= (3, 15) and ABI_THREAD == "t",
     raises=ModuleNotFoundError,

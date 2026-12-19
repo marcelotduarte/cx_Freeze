@@ -71,7 +71,7 @@ if [ "$IS_CONDA" == "1" ]; then
     $CONDA_EXE clean --all --quiet --yes 2>/dev/null || true
     # Python
     if ! which python &>/dev/null; then
-        $CONDA_EXE install -c conda-forge python -S --quiet --yes
+        $CONDA_EXE install -c conda-forge -S python --quiet --yes
     fi
     ABI_THREAD=$(python -c "import sysconfig; print(sysconfig.get_config_var('abi_thread') or '', end='')")
     PY_PLATFORM=$(python -c "import sysconfig; print(sysconfig.get_platform(), end='')")
@@ -80,7 +80,7 @@ if [ "$IS_CONDA" == "1" ]; then
     echo "Update conda to use rattler-solver with conda-pypi plugin"
     $CONDA_EXE install -n base "conda>=26.5" --quiet --yes
     if ! [ "$IS_MACOS_X64" == "1" ]; then
-        $CONDA_EXE self update --quiet --yes
+        $CONDA_EXE self update --allow-channel-changes --quiet --yes
     fi
     $CONDA_EXE config --set solver rattler
 
@@ -148,7 +148,7 @@ if [ "$IS_CONDA" == "1" ]; then
 
     echo "Install packages"
     echo "${pkgs[@]}"
-    $CONDA_EXE install -c conda-forge "${pkgs[@]}" -S --quiet --yes
+    $CONDA_EXE install -c conda-forge -S "${pkgs[@]}" --quiet --yes
 elif [ "$IS_MINGW" == "1" ]; then
     # Packages to install
     pkgs=(

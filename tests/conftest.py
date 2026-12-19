@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shlex
 import string
 import subprocess
 import sys
@@ -40,6 +41,8 @@ EXE_SUFFIX = sysconfig.get_config_var("EXE")
 
 IS_CONDA = Path(sys.prefix, "conda-meta").is_dir()
 IS_MINGW = PLATFORM.startswith("mingw")
+IS_WINDOWS = PLATFORM.startswith("win")
+
 HAVE_UV = which("uv") is not None
 
 HERE = Path(__file__).resolve().parent
@@ -237,9 +240,10 @@ class TempPackage:
         __tracebackhide__ = True
         if isinstance(command, Path):
             command = [os.fspath(command)]
-        command = (
-            command.split() if isinstance(command, str) else list(command)
-        )
+        if isinstance(command, str):
+            command = command.split() if IS_WINDOWS else shlex.split(command)
+        else:
+            command = list(command)
 
         if command[0] == "cxfreeze":
             cxfreeze = which("cxfreeze", path=self.prefix / self.relative_bin)
@@ -249,9 +253,7 @@ class TempPackage:
                 command = ["python", "-m", "cx_Freeze", *command[1:]]
 
         if command[0] == "conda":
-            conda = which("conda")
-            if conda:
-                command[0] = conda
+            command[0] = os.environ.get("CONDA_EXE", which("conda") or "conda")
 
         if command[0] == "pip":
             pip = which("pip", path=self.prefix / self.relative_bin)
@@ -271,6 +273,7 @@ class TempPackage:
                 check=False,
                 cwd=cwd,
                 env=env,
+                shell=False,
                 text=True,
                 timeout=timeout,
             )
@@ -405,9 +408,13 @@ class TempPackage:
     ) -> list[PackageData]:
         """Get installed packages."""
         if prefix is None:
-            prefix = self.prefix
+            prefix = self.prefix.as_posix()
+        else:
+            prefix = Path(prefix).as_posix()
         if python is None:
-            python = self.python
+            python = self.python.as_posix()
+        else:
+            python = Path(python).as_posix()
         if self.backend == "conda":
             cmd = f"conda list --json -p {prefix} -q"
         elif self.backend == "uv":
@@ -463,24 +470,25 @@ class TempPackage:
             try:
                 conda_name = self.map_package_to_conda[req.name]
             except KeyError:
-                continue
+                conda_name = req.name
             if req.specifier:
                 conda_name = f"{conda_name}{req.specifier!s}"
             packages[i] = conda_name
 
-        packages: str = " ".join(packages)
-        cmd = f"conda install -p {self.prefix} -q -y -S {packages}"
+        prefix = self.prefix.as_posix()
+        cmd = ["conda", "install", "-p", prefix, "-S", *packages]
         if deps is False:
-            cmd = f"{cmd} --no-deps"
+            cmd.append("--no-deps")
         if index is False:
-            cmd = f"{cmd} -c conda-forge"
+            cmd += ["-c", "conda-forge"]
         elif isinstance(index, str):
-            cmd = f"{cmd} -c {index}"
+            cmd += ["-c", index]
         elif isinstance(index, Path):
-            cmd = f"{cmd} -c {index} --strict-channel-priority"
+            cmd += ["-c", index.as_posix(), "--strict-channel-priority"]
+        cmd += ["--quiet", "--yes"]
         result = self.run(cmd, cwd=self.system_path)
         if result.ret > 0:
-            raise ModuleNotFoundError(packages) from None
+            raise ModuleNotFoundError(" ".join(packages)) from None
         return result
 
     def _install_conda_editable(self, packages: list[str]) -> pytest.RunResult:
@@ -491,11 +499,13 @@ class TempPackage:
                 editables.append(package)
             else:
                 editables.append(f"-e{package}")
-        packages: str = " ".join(editables)
-        cmd = f"conda pypi install -p {self.prefix} -q -y {packages}"
+
+        prefix = self.prefix.as_posix()
+        cmd = ["conda", "pypi", "install", "-p", prefix, *editables]
+        cmd += ["--quiet", "--yes"]
         result = self.run(cmd, cwd=self.system_path)
         if result.ret > 0:
-            raise ModuleNotFoundError(packages) from None
+            raise ModuleNotFoundError(" ".join(editables)) from None
         # restore setuptools version if changed
         for pkg in installed:
             if pkg.name == "setuptools":
@@ -553,7 +563,8 @@ class TempPackage:
 
         packages: str = " ".join(packages)
         if backend == "uv":
-            cmd = f"uv pip install --python={self.python} {packages}"
+            python = self.python.as_posix()
+            cmd = f"uv pip install --python={python} {packages}"
             if binary:
                 cmd = f"{cmd} --no-build"
             if prerelease:
@@ -575,9 +586,10 @@ class TempPackage:
         elif isinstance(index, Path):
             cmd = f"{cmd} -f {index} --no-index"
         if isolated:
-            cmd = f"{cmd} --prefix={self.path / '.tmp_prefix'}"
+            prefix = self.path.joinpath(".tmp_prefix").as_posix()
         else:
-            cmd = f"{cmd} --prefix={self.prefix}"
+            prefix = self.prefix.as_posix()
+        cmd = f"{cmd} --prefix={prefix}"
         result = self.run(cmd, cwd=self.system_path)
         if result.ret > 0:
             raise ModuleNotFoundError(packages) from None
@@ -587,7 +599,7 @@ class TempPackage:
 
         if isolated and not self._isolated:
             tmp_site = os.path.normpath(
-                self.path / ".tmp_prefix" / self.relative_site
+                os.path.join(prefix, self.relative_site)
             )
             self.monkeypatch.setenv("PYTHONPATH", tmp_site)
             self.monkeypatch.syspath_prepend(tmp_site)
@@ -821,7 +833,7 @@ class TempPackageVenv(TempPackage):
 
     def _venv_conda(self) -> None:
         # create a new conda environment
-        prefix = self.venv_prefix
+        prefix = self.venv_prefix.as_posix()
         cmd = f"conda create -p {prefix} -q -y python={PYTHON_VERSION}"
         # Add metapackage python-freethreading or python-gil
         # to avoid interpreter switching by the solver
@@ -834,8 +846,8 @@ class TempPackageVenv(TempPackage):
 
     def _venv_pip(self) -> None:
         # create venv
-        prefix = self.venv_prefix
-        python = self.python.resolve()
+        prefix = self.venv_prefix.as_posix()
+        python = self.python.resolve().as_posix()
         if self.backend == "uv":
             cmd = f"uv venv --clear --python={python} {prefix}"
         else:
@@ -848,7 +860,7 @@ class TempPackageVenv(TempPackage):
 
         # remove venv prefix (to reduce disk usage)
         if not self.request.config.option.venv_keep_prefix:
-            prefix = self.venv_prefix
+            prefix = self.venv_prefix.as_posix()
             if self.backend == "conda":
                 cmd = f"conda remove --all -p {prefix} -q -y --offline"
                 with (
@@ -860,7 +872,7 @@ class TempPackageVenv(TempPackage):
             elif self.backend == "mingw":
                 # venv is not used in mingw
                 pass
-            elif isinstance(prefix, Path) and prefix.is_dir():
+            elif Path(prefix).is_dir():
                 rmtree(prefix, ignore_errors=True)
 
 
