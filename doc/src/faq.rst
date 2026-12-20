@@ -70,6 +70,35 @@ At a pinch, you can try to make a Windows executable using `Wine
 in Wine is possible with no difference compared to Windows, however using
 Python is a bit more laborious.
 
+Building with GitHub Actions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+GitHub Actions can build your application on Windows, Linux, and macOS using
+one GitHub-hosted runner for each platform.
+
+#. Download :download:`build-executables.yml <examples/build-executables.yml>`
+   and save it as ``.github/workflows/build-executables.yml`` in your
+   application's repository.
+#. Replace ``hello.py`` with the path to your script relative to the repository
+   root. If your application uses ``requirements.txt``, uncomment the second
+   command in **Install dependencies**. Otherwise, add any installation commands
+   your application needs to that step.
+#. Push the workflow to your default branch. Each push starts a build. To run
+   it manually, open **Actions** in your repository, select **Build executables**,
+   and click **Run workflow**.
+#. Open the completed run and download the artifact for your platform under
+   **Artifacts**. Extract the ZIP file. On Linux and macOS, also run
+   ``tar -xzf dist.tar.gz`` to restore the executable permissions. Keep the
+   executable and its supporting files together.
+
+To test the workflow before adapting it, create a ``hello.py`` file containing
+``print("Hello from cx_Freeze")`` in the repository root. After the build,
+run ``.\hello.exe`` in PowerShell from the extracted Windows folder or
+``./dist/hello`` on Linux and macOS. Each should print ``Hello from cx_Freeze``.
+
+.. literalinclude:: examples/build-executables.yml
+   :language: yaml
+
 .. _data_files:
 
 Using data files
