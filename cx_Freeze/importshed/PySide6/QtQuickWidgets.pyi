@@ -7,4 +7,5 @@ import PySide6.QtWidgets
 import PySide6.QtQml
 import PySide6.QtQuick
 import enum
+import collections.abc
 from PySide6.QtCore import Signal

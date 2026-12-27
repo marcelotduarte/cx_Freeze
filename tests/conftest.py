@@ -484,6 +484,7 @@ class TempPackage:
         deps: bool = True,
         index: bool | StrPath | None = None,
     ) -> pytest.RunResult:
+        extra_packages = []
         for i, package in enumerate(packages):
             try:
                 req = Requirement(package)
@@ -495,8 +496,14 @@ class TempPackage:
                 conda_name = self.map_package_to_conda[req.name]
             except KeyError:
                 conda_name = req.name
-            if req.specifier:
-                conda_name = f"{conda_name}{req.specifier!s}"
+            for j, name in enumerate(conda_name.split()):
+                if j == 0:
+                    if req.specifier:
+                        conda_name = f"{name}{req.specifier!s}"
+                    else:
+                        conda_name = name
+                else:
+                    extra_packages.append(name)
             packages[i] = conda_name
 
         prefix = self.prefix.as_posix()
@@ -509,7 +516,7 @@ class TempPackage:
             cmd += ["-c", index]
         elif isinstance(index, Path):
             cmd += ["-c", index.as_posix(), "--strict-channel-priority"]
-        cmd += ["-S", *packages, "--quiet", "--yes"]
+        cmd += ["-S", *packages, *extra_packages, "--quiet", "--yes"]
         result = self._run(cmd, cwd=self.system_path)
         if result.ret > 0:
             raise ModuleNotFoundError(" ".join(packages)) from None

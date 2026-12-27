@@ -2,4 +2,5 @@
 
 import PySide6.QtWebChannel
 import PySide6.QtCore
+import collections.abc
 from PySide6.QtCore import Signal

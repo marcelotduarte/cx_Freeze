@@ -3,4 +3,5 @@
 import PySide6.QtXml
 import PySide6.QtCore
 import enum
+import collections.abc
 from shiboken6 import Shiboken

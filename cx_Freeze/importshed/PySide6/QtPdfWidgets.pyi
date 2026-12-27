@@ -6,4 +6,5 @@ import PySide6.QtGui
 import PySide6.QtWidgets
 import PySide6.QtPdf
 import enum
+import collections.abc
 from PySide6.QtCore import Signal
