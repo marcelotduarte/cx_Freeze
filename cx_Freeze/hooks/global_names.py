@@ -153,6 +153,7 @@ FONTTOOLS_TTLIB_GLOBAL_NAMES = [
     "reorderFontTables",
     "sfnt",
     "sortedTagList",
+    "tables",
     "tagToIdentifier",
     "tagToXML",
     "tostr",

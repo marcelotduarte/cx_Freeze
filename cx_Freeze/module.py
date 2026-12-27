@@ -210,23 +210,23 @@ class Module:
         """Dynamic libraries distributed along with the package."""
         distribution = self.distribution
         if distribution:
-            if self.in_file_system == 0:
-                # the module is in zip file and binary files are
-                for file in distribution.binary_files:
-                    source = distribution.locate_file(file)
-                    # .. not in library directories
-                    if not source.parent.name.endswith((".libs", ".dylibs")):
-                        target = f"lib/{source.name}"
-                    else:
-                        target = f"lib/{file}"
-                    yield source, target
-            else:
-                # the module is in file system, so consider
-                # mirroring the binary files to the lib directory
-                for file in distribution.binary_files:
-                    source = distribution.locate_file(file)
+            in_zipfile = self.in_file_system == 0
+            libs_dirs = (".libs", ".dylibs")
+            for file in distribution.binary_files:
+                source = distribution.locate_file(file)
+                # Required to check if file exists only on Python 3.11.
+                # importlib.metadata.files used by binary_files does not check
+                # the correct relative path in that version.
+                if not source.exists():
+                    continue
+                # the module is in zip file and binary files are not in library
+                # directory inside the module
+                if in_zipfile and not source.parent.name.endswith(libs_dirs):
+                    target = f"lib/{source.name}"
+                else:
+                    # consider mirroring the binary files to the lib directory
                     target = f"lib/{file}"
-                    yield source, target
+                yield source, target
         else:
             module_path = self.path
             if module_path is None:
