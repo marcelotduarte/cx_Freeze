@@ -3,5 +3,6 @@
 import PySide6.QtSerialPort
 import PySide6.QtCore
 import enum
+import collections.abc
 from PySide6.QtCore import Signal
 from shiboken6 import Shiboken

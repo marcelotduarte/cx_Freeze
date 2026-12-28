@@ -3,5 +3,6 @@
 import PySide6.QtTextToSpeech
 import PySide6.QtCore
 import enum
+import collections.abc
 from PySide6.QtCore import Signal
 from shiboken6 import Shiboken

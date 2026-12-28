@@ -2,7 +2,7 @@
 
 # Resource object code
 #
-# Created by: The Resource Compiler for PyQt5 (Qt v5.15.14)
+# Created by: The Resource Compiler for PyQt5 (Qt v5.15.19)
 #
 # WARNING! All changes made in this file will be lost!
 
@@ -45,7 +45,7 @@ qt_resource_struct_v2 = b"\
 \x00\x00\x00\x0a\x00\x02\x00\x00\x00\x01\x00\x00\x00\x03\
 \x00\x00\x00\x00\x00\x00\x00\x00\
 \x00\x00\x00\x16\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\
-\x00\x00\x01\x94\x1e\x5f\x75\x86\
+\x00\x00\x01\xa0\x31\x7c\xcc\xae\
 "
 
 qt_version = [int(v) for v in QtCore.qVersion().split('.')]

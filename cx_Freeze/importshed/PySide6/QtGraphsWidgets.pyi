@@ -6,4 +6,5 @@ import PySide6.QtGui
 import PySide6.QtQuick
 import PySide6.QtQuickWidgets
 import PySide6.QtGraphs
+import collections.abc
 from PySide6.QtCore import Signal

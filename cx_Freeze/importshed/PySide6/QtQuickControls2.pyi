@@ -2,4 +2,5 @@
 
 import PySide6.QtQuickControls2
 import PySide6.QtCore
+import collections.abc
 from shiboken6 import Shiboken

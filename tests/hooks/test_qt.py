@@ -7,6 +7,8 @@ import sys
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from _pytest.outcomes import Failed
+from packaging.requirements import Requirement
 
 from cx_Freeze._compat import (
     ABI_THREAD,
@@ -50,7 +52,7 @@ pyproject.toml
     [project]
     name = "test_qt"
     version = "0.1.2.3"
-    dependencies = ["%(qt_mod)s"]
+    dependencies = ["%(qt_requirement)s"]
 
     [tool.cxfreeze]
     executables = ["test_qt.py"]
@@ -83,11 +85,11 @@ def skip_unsupported(qt_impl: str) -> str | None:
     msg = None
     if IS_CONDA:
         if qt_impl == "PyQt5" and sys.version_info[:2] >= (3, 15):
-            msg = "PyQt5 does not support Python 3.15 on conda"
+            msg = "PyQt5 does not support Python 3.15 on conda-forge"
         elif qt_impl == "PyQt6" and sys.version_info[:2] >= (3, 15):
-            msg = "PyQt6 does not support Python 3.15 on conda"
+            msg = "PyQt6 does not support Python 3.15 on conda-forge"
         elif qt_impl == "PySide2" and sys.version_info[:2] >= (3, 13):
-            msg = "PySide2 does not support Python 3.13+ on conda"
+            msg = "PySide2 does not support Python 3.13+ on conda-forge"
     elif qt_impl == "PySide2":
         if IS_MACOS:
             msg = "PySide2 does not support macOS"
@@ -121,16 +123,21 @@ def skip_unsupported(qt_impl: str) -> str | None:
     strict=not bool(int(os.getenv("PYTEST_LAX_XFAIL", "0"))),
 )
 @pytest.mark.venv
-@pytest.mark.parametrize("qt_impl", ["PyQt6", "PySide6", "PyQt5", "PySide2"])
-def test_qt(tmp_package: TempPackage, qt_impl: str) -> None:
+@pytest.mark.parametrize(
+    "qt_requirement", ["PyQt5", "PyQt6", "PySide2", "PySide6"]
+)
+def test_qt(tmp_package: TempPackage, qt_requirement: str) -> None:
     """Test if qt is working correctly."""
-    msg = skip_unsupported(qt_impl)
+    req = Requirement(qt_requirement)
+    qt_mod = req.name
+
+    msg = skip_unsupported(qt_mod)
     if msg is not None:
         pytest.skip(msg)
 
     tmp_package.map_package_to_conda |= {
-        "PyQt5": "pyqt=5",  # 5.15.11
-        "PyQt6": "pyqt6",  # 6.11.0
+        "PyQt5": "pyqt",  # 5.15.11
+        "PyQt6": "pyqt6",  # 6.12.0
         "PySide2": "pyside2",  # 5.15.15
         "PySide6": "pyside6",  # 6.11.3
     }
@@ -142,7 +149,9 @@ def test_qt(tmp_package: TempPackage, qt_impl: str) -> None:
     }
 
     # Freeze the app and check if it is created
-    tmp_package.create(SOURCE_QT % {"qt_mod": qt_impl})
+    tmp_package.create(
+        SOURCE_QT % {"qt_mod": qt_mod, "qt_requirement": qt_requirement}
+    )
     result_freeze = tmp_package.freeze()
     try:
         missing = cast(
@@ -151,6 +160,11 @@ def test_qt(tmp_package: TempPackage, qt_impl: str) -> None:
         )
     except ValueError:
         missing = None
+    else:
+        for i, m in enumerate(missing):
+            missing[i] = m.replace("? ", "")
+        missing.pop()
+        missing.pop()
     executable = tmp_package.executable("test_qt")
     assert executable.is_file()
 
@@ -158,12 +172,34 @@ def test_qt(tmp_package: TempPackage, qt_impl: str) -> None:
     duplicate_libs = find_duplicates_libs(executable.parent / "lib")
     assert not duplicate_libs
 
-    # xfail on Linux in the CI or docker or podman, because of missing xcb libs
+    # Should pass at least one test on Linux
+    expected = "Hello from Qt!"
+    failed = 0
+    failed_msg = ""
+
+    # test with the default platform plugin
     result = tmp_package.run(executable, timeout=TIMEOUT)
-    if result.ret != 0 and IS_LINUX and missing:
-        for i, m in enumerate(missing):
-            missing[i] = m.replace("? ", "")
-        missing.pop()
-        missing.pop()
-        pytest.xfail("Missing dependencies: " + ", ".join(missing))
-    result.stdout.fnmatch_lines(["Hello from Qt!"])
+    try:
+        result.stdout.fnmatch_lines(expected)
+    except Failed as exc:
+        failed += 1
+        failed_msg = str(exc)
+
+    # test with offscreen platform plugin
+    env = os.environ.copy()
+    env["QT_QPA_PLATFORM"] = "offscreen"
+    offscreen = tmp_package.run(executable, timeout=TIMEOUT, env=env)
+    try:
+        offscreen.stdout.fnmatch_lines(expected)
+    except Failed as exc:
+        failed += 1
+        failed_msg = str(exc)
+
+    if IS_LINUX:
+        if failed > 1:
+            # xfail in the CI or containers, because of missing xcb libs
+            if result.ret != 0 and offscreen.ret != 0 and missing:
+                pytest.xfail("Missing dependencies: " + ", ".join(missing))
+            pytest.fail(failed_msg)
+    elif failed != 0:
+        pytest.fail(failed_msg)

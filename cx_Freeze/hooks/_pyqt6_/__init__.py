@@ -43,6 +43,12 @@ class Hook(QtHook):
             str(package / "_debug.py"), "PyQt6._cx_freeze_debug"
         )
 
+        # Include a resource with qt.conf (Prefix = lib/PyQt6) for conda-forge
+        if environment == "conda":
+            finder.include_file_as_module(
+                str(package / "_resource.py"), "PyQt6._cx_freeze_resource"
+            )
+
         # Include a qt.conf in the module path (Prefix = lib/PyQt6/Qt6)
         if IS_MACOS:
             finder.include_files(str(package / "qt_macos.conf"), "qt.conf")
@@ -52,7 +58,7 @@ class Hook(QtHook):
             )
         # Include a qt.conf in the module path (Prefix = lib/PyQt6) for msys2
         if IS_MINGW:
-            finder.include_files(str(package / "qt_msys2.conf"), "qt.conf")
+            finder.include_files(str(package / "qt.conf"), "qt.conf")
 
         # Include a copy of qt.conf (used by QtWebEngine)
         copy_qt_files(finder, "PyQt6", "LibraryExecutablesPath", "qt.conf")
@@ -60,8 +66,9 @@ class Hook(QtHook):
         # Inject code to init
         patch = f"""
             # cx_Freeze patch start
-            if {IS_MACOS} and {environment == "pip"}:
-                # note: conda doesn't support pyqt6
+            if {environment == "conda"}:  # conda-forge linux, macos, windows
+                import PyQt6._cx_freeze_resource
+            elif {IS_MACOS}:  # macos using 'pip install pyqt6'
                 import os, sys
                 # Support for QtWebEngine (bdist_mac differs from build_exe)
                 helpers = os.path.join(os.path.dirname(sys.prefix), "Helpers")
