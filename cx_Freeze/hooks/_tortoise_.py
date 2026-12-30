@@ -30,7 +30,7 @@ class Hook(ModuleHook):
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional modules."""
-        module.ignore_names.update(["asyncpg", "asyncpg.transaction"])
+        module.ignore_names |= {"asyncpg", "asyncpg.transaction"}
 
     def tortoise_backends_asyncpg_executor(
         self, _finder: ModuleFinder, module: Module
@@ -56,13 +56,13 @@ class Hook(ModuleHook):
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional modules."""
-        module.ignore_names.update(["asyncodbc", "pyodbc"])
+        module.ignore_names |= {"asyncodbc", "pyodbc"}
 
     def tortoise_backends_oracle_client(
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional modules."""
-        module.ignore_names.update(["asyncodbc", "ciso8601", "pyodbc"])
+        module.ignore_names |= {"asyncodbc", "ciso8601", "pyodbc"}
 
     def tortoise_backends_psycopg_client(
         self, _finder: ModuleFinder, module: Module
@@ -82,4 +82,4 @@ class Hook(ModuleHook):
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional modules."""
-        module.ignore_names.update(["ciso8601", "orjson"])
+        module.ignore_names |= {"ciso8601", "orjson"}

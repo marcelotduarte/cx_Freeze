@@ -49,13 +49,13 @@ class Hook(ModuleHook):
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional package."""
-        module.ignore_names.update(["brotlicffi", "brotli"])
+        module.ignore_names |= {"brotli", "brotlicffi"}
 
     def fonttools_ttlib_tables_grutils(
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional package."""
-        module.ignore_names.update(["lz4", "lz4.block"])
+        module.ignore_names |= {"lz4", "lz4.block"}
 
     def fonttools_ttlib_tables_otbase(
         self, _finder: ModuleFinder, module: Module

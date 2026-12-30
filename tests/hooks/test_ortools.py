@@ -23,11 +23,6 @@ if TYPE_CHECKING:
 
 TIMEOUT = 15 * (2 if IS_CONDA else 1) * (2 if IS_MACOS else 1)
 
-zip_packages = pytest.mark.parametrize(
-    "zip_packages", [False, True], ids=["", "zip_packages"]
-)
-
-
 SOURCE_TEST_ORTOOLS_9 = r'''
 # Copyright 2010-2025 Google LLC
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -236,12 +231,12 @@ else:
 
 @pytest.mark.skipif(IS_MINGW, reason="ortools not supported in mingw")
 @pytest.mark.venv(install_dependencies=False)
-@zip_packages
 @pytest.mark.parametrize("ortools_version", ORTOOLS_VERSIONS)
-def test_ortools(
-    tmp_package: TempPackage, zip_packages: bool, ortools_version: str
-) -> None:
-    """Test if ortools is working correctly."""
+def test_ortools(tmp_package: TempPackage, ortools_version: str) -> None:
+    """Test if ortools is working correctly.
+
+    No additional test is needed, as the hook ignores zip_include_packages.
+    """
     tmp_package.map_package_to_conda["ortools"] = "ortools-python"
     tmp_package.create(SOURCE_TEST)
     test_file = tmp_package.path / "test_ortools.py"
@@ -249,11 +244,6 @@ def test_ortools(
         test_file.write_text(SOURCE_TEST_ORTOOLS_10)
     else:
         test_file.write_text(SOURCE_TEST_ORTOOLS_9)
-    if zip_packages:
-        pyproject = tmp_package.path / "pyproject.toml"
-        buf = pyproject.read_bytes().decode().splitlines()
-        buf += ['zip_include_packages = "*"', 'zip_exclude_packages = ""']
-        pyproject.write_bytes("\n".join(buf).encode("utf_8"))
     tmp_package.install(ortools_version)
     tmp_package.freeze()
 

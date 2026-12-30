@@ -44,7 +44,7 @@ class Hook(ModuleHook):
         self, _finder: ModuleFinder, module: Module
     ) -> None:
         """Ignore optional package."""
-        module.ignore_names.update(["cairo", "macholib.MachO"])
+        module.ignore_names |= {"cairo", "macholib.MachO"}
 
     def wx_lib_wxcairo_wx_cairocffi(
         self, _finder: ModuleFinder, module: Module

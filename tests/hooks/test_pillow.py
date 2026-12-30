@@ -6,14 +6,20 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from cx_Freeze._compat import IS_LINUX
+
 if TYPE_CHECKING:
     from tests.conftest import TempPackage
 
 TIMEOUT = 15
 
-zip_packages = pytest.mark.parametrize(
-    "zip_packages", [False, True], ids=["", "zip_packages"]
-)
+if IS_LINUX:
+    # No additional test is needed, as the hook ignores zip_include_packages.
+    zip_packages = pytest.mark.parametrize("zip_packages", [False], ids=[""])
+else:
+    zip_packages = pytest.mark.parametrize(
+        "zip_packages", [False, True], ids=["", "zip_packages"]
+    )
 
 
 @pytest.mark.venv

@@ -68,4 +68,4 @@ class Hook(ModuleHook):
     def zmq_utils_win32(self, _finder: ModuleFinder, module: Module) -> None:
         """Filter imports."""
         if not (IS_MINGW or IS_WINDOWS):
-            module.exclude_names.update(["ctypes", "ctypes.wintypes"])
+            module.exclude_names |= {"ctypes", "ctypes.wintypes"}

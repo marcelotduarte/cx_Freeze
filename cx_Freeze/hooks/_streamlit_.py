@@ -29,7 +29,7 @@ class Hook(ModuleHook):
                 )
                 raise SystemExit(msg)
 
-        module.in_file_system = 1
+        module.in_file_system = 1  # ignore zip_include_packages
         finder.exclude_module("streamlit.testing")
         finder.include_package("streamlit")
 

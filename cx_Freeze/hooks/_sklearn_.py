@@ -66,7 +66,7 @@ class Hook(ModuleHook):
         finder.include_package("sklearn.externals.array_api_compat.numpy.fft")
 
     def sklearn_utils(self, _finder: ModuleFinder, module: Module) -> None:
-        module.ignore_names.update(["matplotlib", "pandas"])
+        module.ignore_names |= {"matplotlib", "pandas"}
 
     def sklearn_utils__estimator_html_repr(
         self, finder: ModuleFinder, module: Module
@@ -98,12 +98,12 @@ class Hook(ModuleHook):
     def sklearn_utils__mask(
         self, _finder: ModuleFinder, module: Module
     ) -> None:
-        module.ignore_names.update(["pandas"])
+        module.ignore_names.add("pandas")
 
     def sklearn_utils__param_validation(
         self, _finder: ModuleFinder, module: Module
     ) -> None:
-        module.ignore_names.update(["pandas"])
+        module.ignore_names.add("pandas")
 
     def sklearn_utils__repr_html(
         self,
@@ -143,4 +143,4 @@ class Hook(ModuleHook):
     def sklearn_utils_validation(
         self, _finder: ModuleFinder, module: Module
     ) -> None:
-        module.ignore_names.update(["pandas.api.types"])
+        module.ignore_names.add("pandas.api.types")

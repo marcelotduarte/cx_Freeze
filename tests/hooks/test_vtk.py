@@ -28,10 +28,6 @@ TIMEOUT = 15 * (2 if IS_CONDA else 1) * (2 if IS_MACOS else 1)
 TIMEOUT_SLOW = 30 * (2 if IS_CONDA else 1) * (2 if IS_MACOS else 1)
 TIMEOUT_VERY_SLOW = 90 * (2 if IS_CONDA else 1) * (2 if IS_MACOS else 1)
 
-zip_packages = pytest.mark.parametrize(
-    "zip_packages", [False, True], ids=["", "zip_packages"]
-)
-
 SOURCE_TEST_VTK = """
 test_vtk.py
     import numpy as np
@@ -125,17 +121,14 @@ IS_WINDOWS_X64 = IS_WINDOWS and IS_X86_64
     strict=not bool(int(os.getenv("PYTEST_LAX_XFAIL", "0"))),
 )
 @pytest.mark.venv
-@zip_packages
-def test_vtk(tmp_package: TempPackage, zip_packages: bool) -> None:
-    """Test if vtkmodules hook is working correctly."""
+def test_vtk(tmp_package: TempPackage) -> None:
+    """Test if vtkmodules hook is working correctly.
+
+    No additional test is needed, as the hook ignores zip_include_packages.
+    """
     tmp_package.map_package_to_mingw["vtk"] = "vtk"
 
     tmp_package.create(SOURCE_TEST_VTK)
-    if zip_packages:
-        pyproject = tmp_package.path / "pyproject.toml"
-        buf = pyproject.read_bytes().decode().splitlines()
-        buf += ['zip_include_packages = "*"', 'zip_exclude_packages = ""']
-        pyproject.write_bytes("\n".join(buf).encode("utf_8"))
     tmp_package.freeze()
 
     executable = tmp_package.executable("test_vtk")
