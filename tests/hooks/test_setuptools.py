@@ -15,10 +15,6 @@ if TYPE_CHECKING:
 
     from tests.conftest import TempPackage
 
-zip_packages = pytest.mark.parametrize(
-    "zip_packages", [False, True], ids=["", "zip_packages"]
-)
-
 SOURCE_TEST_SETUPTOOLS = """
 test_setuptools.py
     from importlib.metadata import version
@@ -64,12 +60,12 @@ else:
 
 
 @pytest.mark.venv
-@zip_packages
 @pytest.mark.parametrize("pkgver", SETUPTOOLS_VERSIONS)
-def test_setuptools(
-    tmp_package: TempPackage, zip_packages: bool, pkgver: str
-) -> None:
-    """Test if setuptools hook is working correctly."""
+def test_setuptools(tmp_package: TempPackage, pkgver: str) -> None:
+    """Test if setuptools hook is working correctly.
+
+    No additional test is needed, as the hook ignores zip_include_packages.
+    """
     setuptools = "setuptools"
     version = pkgver
     if pkgver == "installed":
@@ -94,10 +90,6 @@ def test_setuptools(
         )
     )
     pyproject = tmp_package.path / "pyproject.toml"
-    if zip_packages:
-        buf = pyproject.read_bytes().decode().splitlines()
-        buf += ['zip_include_packages = "*"', 'zip_exclude_packages = ""']
-        pyproject.write_bytes("\n".join(buf).encode("utf_8"))
     tmp_package.freeze()
     executable = tmp_package.executable("test_setuptools")
     assert executable.is_file()

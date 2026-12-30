@@ -46,4 +46,4 @@ class Hook(ModuleHook):
 
     def pyparsing_diagram(self, _finder: ModuleFinder, module: Module) -> None:
         """Ignore optional packages."""
-        module.ignore_names.update(["jinja2", "railroad"])
+        module.ignore_names |= {"jinja2", "railroad"}

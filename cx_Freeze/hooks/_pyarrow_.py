@@ -21,7 +21,7 @@ class Hook(ModuleHook):
 
     def pyarrow(self, finder: ModuleFinder, module: Module) -> None:
         """Ignore optional modules."""
-        module.ignore_names.update(["setuptools_scm", "setuptools_scm.git"])
+        module.ignore_names |= {"setuptools_scm", "setuptools_scm.git"}
         finder.exclude_module("pyarrow.include")
         finder.exclude_module("pyarrow.includes")
         finder.exclude_module("pyarrow.src")

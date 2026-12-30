@@ -35,7 +35,7 @@ repos:
     hooks:
       - id: validate-pyproject
         additional_dependencies:
-          - validate-pyproject-schema-store[all]==2026.12.27
+          - validate-pyproject-schema-store[all]==2026.12.29
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # frozen: v0.17.8
@@ -72,7 +72,7 @@ repos:
         args: [--no-sync]
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
+    rev: a8821fe59d8acea05adef9c37bbe982230518200 # frozen: v1.34.0
     hooks:
       - id: zizmor
         args: ["--fix=all", "--no-progress", "-p"]

@@ -28,4 +28,4 @@ class Hook(ModuleHook):
 
     def easyocr_easyocr(self, _finder: ModuleFinder, module: Module) -> None:
         """Ignore optional modules."""
-        module.ignore_names.update(["six", "pathlib2"])
+        module.ignore_names |= {"pathlib2", "six"}

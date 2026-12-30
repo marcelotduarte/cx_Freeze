@@ -25,11 +25,10 @@ class Hook(ModuleHook):
         else:
             major_version = 9
         if major_version >= 10:
-            if module.in_file_system == 0:
-                module.in_file_system = 1
+            module.in_file_system = 1  # ignore zip_include_packages
             finder.include_module("google.protobuf.descriptor")
         elif module.in_file_system == 0:
-            module.in_file_system = 2
+            module.in_file_system = 2  # ignore zip_include_packages
 
     def ortools_constraint_solver_pywrapcp(
         self, _finder: ModuleFinder, module: Module

@@ -97,7 +97,6 @@ class Hook(QtHook):
             shiboken2 = finder.include_package("shiboken2")
             if shiboken2:
                 shiboken2.in_file_system = 2
-                shiboken2.global_names.add("VoidPtr")
         finder.include_module("inspect")
 
     def qt_qtwebenginecore(self, finder: ModuleFinder, module: Module) -> None:

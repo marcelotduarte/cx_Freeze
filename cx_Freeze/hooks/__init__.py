@@ -270,7 +270,7 @@ def load_hashlib(finder: ModuleFinder, module: Module) -> None:
     The hashlib's fallback modules don't exist if the equivalent OpenSSL
     algorithms are loaded from _hashlib, so we can ignore the error.
     """
-    module.ignore_names.update(["_md5", "_sha", "_sha256", "_sha512"])
+    module.ignore_names |= {"_md5", "_sha", "_sha256", "_sha512"}
 
 
 def load_hdfdict(finder: ModuleFinder, module: Module) -> None:
@@ -520,7 +520,7 @@ def load_twitter(finder: ModuleFinder, module: Module) -> None:
     module in an attempt to locate any module that will implement the
     necessary protocol; ignore these modules if they cannot be found.
     """
-    module.ignore_names.update(["json", "simplejson", "django.utils"])
+    module.ignore_names |= {"django.utils", "json", "simplejson"}
 
 
 def load_uvloop(finder: ModuleFinder, module: Module) -> None:
@@ -603,6 +603,35 @@ def missing_gdk(finder: ModuleFinder, caller: Module) -> None:
 def missing_ltihooks(finder: ModuleFinder, caller: Module) -> None:
     """Ignore module ltihooks, if it is not found."""
     caller.ignore_names.add("ltihooks")
+
+
+def missing_mupdf(finder: ModuleFinder, caller: Module) -> None:
+    """Ignore module mupdf, if not found (exists in conda-forge)."""
+    caller.ignore_names.add("mupdf")
+
+
+def missing__mupdf(finder: ModuleFinder, caller: Module) -> None:
+    """Ignore module _mupdf, if not found (not exists in conda-forge)."""
+    caller.ignore_names.add("_mupdf")
+
+
+def missing_PySide2_support_signature(
+    finder: ModuleFinder, caller: Module
+) -> None:
+    """Ignore hidden module."""
+    caller.ignore_names.add("PySide2.support.signature")
+
+
+def missing_PySide2_support_signature_mapping(
+    finder: ModuleFinder, caller: Module
+) -> None:
+    """Ignore hidden module."""
+    caller.ignore_names.add("PySide2.support.signature.mapping")
+
+
+def missing_shiboken2_VoidPtr(finder: ModuleFinder, caller: Module) -> None:
+    """Ignore hidden class."""
+    caller.ignore_names.add("shiboken2.VoidPtr")
 
 
 def missing_six_moves(finder: ModuleFinder, caller: Module) -> None:

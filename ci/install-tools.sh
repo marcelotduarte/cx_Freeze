@@ -73,14 +73,13 @@ if [ "$IS_CONDA" == "1" ]; then
     if ! which python &>/dev/null; then
         $CONDA_EXE install -c conda-forge -S python --quiet --yes
     fi
-    ABI_THREAD=$(python -c "import sysconfig; print(sysconfig.get_config_var('abi_thread') or '', end='')")
-    PY_PLATFORM=$(python -c "import sysconfig; print(sysconfig.get_platform(), end='')")
-    IS_MACOS_X64=$([[ $PY_PLATFORM == macosx-*-x86_64 ]] && echo "1")
     # Install rattler-solver for faster solves
     echo "Update conda to use rattler-solver with conda-pypi plugin"
-    $CONDA_EXE install -n base "conda>=26.5" --quiet --yes
-    if ! [ "$IS_MACOS_X64" == "1" ]; then
+    $CONDA_EXE install -n base "conda>=26.5.3" "conda-self>=0.3.0" --quiet --yes
+    if $CONDA_EXE self update --help | grep -q '\--allow-channel-changes'; then
         $CONDA_EXE self update --allow-channel-changes --quiet --yes
+    else
+        $CONDA_EXE self update --quiet --yes
     fi
     $CONDA_EXE config --set solver rattler
 
@@ -88,6 +87,7 @@ if [ "$IS_CONDA" == "1" ]; then
     pkgs=("python-build")
 
     # Add metapackage python-freethreading or python-gil
+    ABI_THREAD=$(python -c "import sysconfig; print(sysconfig.get_config_var('abi_thread') or '', end='')")
     if [ "$ABI_THREAD" == "t" ]; then
         pkgs+=("python-freethreading")
     else

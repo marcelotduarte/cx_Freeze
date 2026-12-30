@@ -123,4 +123,4 @@ class Hook(ModuleHook):
     ) -> None:
         """Ignore optional modules."""
         if not (IS_MINGW or IS_WINDOWS):
-            module.exclude_names.update(["ctypes", "ctypes.wintypes"])
+            module.exclude_names |= {"ctypes", "ctypes.wintypes"}

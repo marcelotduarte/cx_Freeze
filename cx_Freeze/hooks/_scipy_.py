@@ -106,7 +106,7 @@ class Hook(ModuleHook):
         finder: ModuleFinder,
         module: Module,
     ) -> None:
-        module.exclude_names.update(["sphinx.ext.autodoc"])
+        module.exclude_names.add("sphinx.ext.autodoc")
         finder.include_module("pydoc")
 
     def scipy__lib__testutils(
