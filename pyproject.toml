@@ -87,7 +87,7 @@ doc = [
     "sphinx-issues==6.0.0",
     "sphinx-new-tab-link==0.8.4",
     "furo==2025.12.19",
-        "soupsieve==4.1.5",
+        "soupsieve==4.1.6",
     "myst-parser==5.2.1",
 ]
 tests = [
