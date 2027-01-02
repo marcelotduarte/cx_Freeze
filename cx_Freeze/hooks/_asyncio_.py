@@ -1,4 +1,4 @@
-"""Hooks triggered by finder when asuncio package is included."""
+"""Hooks triggered by finder when asyncio package is included."""
 
 from __future__ import annotations
 
