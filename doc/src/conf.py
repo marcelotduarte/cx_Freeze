@@ -49,15 +49,14 @@ master_doc = "index"
 
 # General information about the project.
 project = "cx_Freeze"
-copyright = "2026, Marcelo Duarte"  # noqa: A001
+copyright = "2027, Marcelo Duarte"  # noqa: A001
 
 
 # Get version from pyproject
 def _get_version() -> str:
     import sys
-    from pathlib import Path
-
     import tomllib
+    from pathlib import Path
 
     root_dir = Path(__file__).resolve().parent.parent.parent
     pyproject_toml = root_dir / "pyproject.toml"

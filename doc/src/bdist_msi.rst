@@ -136,7 +136,7 @@ For example:
         [[tool.cxfreeze.executables]]
         script = "hello.py"
         base = "gui"
-        copyright = "Copyright (C) 2026 cx_Freeze"
+        copyright = "Copyright (C) 2027 cx_Freeze"
         icon = "icon.ico"
         shortcut-name = "My Program Name"
         shortcut-dir = "MyProgramMenu"
@@ -202,7 +202,7 @@ For example:
             Executable(
                 "hello.py",
                 base="gui",
-                copyright="Copyright (C) 2026 cx_Freeze",
+                copyright="Copyright (C) 2027 cx_Freeze",
                 icon="icon.ico",
                 shortcut_name="My Program Name",
                 shortcut_dir="MyProgramMenu",

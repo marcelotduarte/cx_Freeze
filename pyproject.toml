@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cx_Freeze"
-version = "8.8.1.dev0"
+version = "8.8.1.dev1"
 description = "Create standalone executables from Python scripts"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -57,7 +57,7 @@ email = "marcelotduarte@users.noreply.github.com"
 
 [[project.authors]]
 name = "Anthony Tuininga"
-email = "anthony.tuininga@gmail.com"
+email = "anthony-tuininga@users.noreply.github.com"
 
 [project.entry-points."distutils.setup_keywords"]
 executables = "cx_Freeze.executable:validate_executables"
@@ -87,7 +87,7 @@ doc = [
     "sphinx-issues==6.0.0",
     "sphinx-new-tab-link==0.8.4",
     "furo==2025.12.19",
-        "soupsieve==4.1.5",
+        "soupsieve==4.1.6",
     "myst-parser==5.2.1",
 ]
 tests = [
